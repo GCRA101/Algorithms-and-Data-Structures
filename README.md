@@ -55,6 +55,8 @@ Follow the numbers for a broad learning sequence, or open a topic directly. Fold
 | [26 - K-center](<./[26] Approx Algorithms - K Center Problem/>) | Center selection, weighted variants, and exact-solution comparisons. |
 | [27 - Knapsack](<./[27] Approx Algorithms - Knapsack Problem/>) | Exact value-based dynamic programming and a fully polynomial-time approximation scheme (FPTAS), with a bookshelf example. |
 | [28 - Divide and conquer: exponentiation](<./[28] Divide Et Impera - Exponentiation/>) | Iterative powers versus recursive exponentiation by squaring. |
+| [29 - Divide and conquer: maximum subarray](<./[29] Divide Et Impera - Max SubArray Problem/>) | Cubic and quadratic iterative algorithms versus a recursive divide-and-conquer approach, with worked examples and a diagram. |
+| [30 - Divide and conquer: closest pair of points](<./[30] Divide Et Impera - Closest Pair of Points Problem/>) | Recursive closest-pair algorithms, comparing O(n log^2 n) and O(n log n) variants. |
 
 ## Contributing
 
