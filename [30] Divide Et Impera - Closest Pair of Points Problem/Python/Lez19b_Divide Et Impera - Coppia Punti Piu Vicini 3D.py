@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-LEZIONE 18a - DIVIDE ET IMPERA - PROBLEMA della COPPIA di PUNTI PIU' VICINI
+LEZIONE 19b - DIVIDE ET IMPERA - PROBLEMA della COPPIA di PUNTI PIU' VICINI
+Versione in 3D ----------------------------------------------------------------
 
 Divide Et Impera --------------------------------------------------------------
 La Tecnica del Divide Et Impera e' una fondamentale tecnica di progettazione
@@ -16,9 +17,10 @@ Il Problema della Coppia di Punti Piu' Vicini e' stato uno dei primi e
 principali problemi affrontati dalla Geometria Computazionale, disciplina
 emergente negli anni '60-'70.
 -- Algoritmo di Forza Bruta --------------
-Inizialmente, esso era risolto con un algoritmo di forza bruta che computava
-la distanza fra tutte le possibili coppie di punti e ne ritornava il valore
-minimo. Questo algoritmo funzionava ma era estremamente inefficiente in termini
+Inizialmente, il problema era risolto con un algoritmo di forza bruta che 
+computava la distanza fra tutte le possibili coppie di punti e ne ritornava il 
+valore minimo. 
+Questo algoritmo funzionava ma era estremamente inefficiente in termini
 di costo computazionale - O(n^2).
 -- Algoritmo Divide Et Impera ------------
 Nel 1975, Shamos e Hoey inventano un nuovo algoritmo per risolvere il problema
@@ -46,10 +48,11 @@ import math
 class Point:
     
     # Costruttore
-    def __init__(self, obj, x, y):
+    def __init__(self, obj, x, y, z):
         self.obj = obj
         self.x = x
         self.y = y
+        self.z = z
     
     # Definizione criterio di ordinanemto per strutture dati ordinabili
     # Metodo equivalente a compareTo(...)
@@ -58,20 +61,22 @@ class Point:
             return self.x < altro.x
         elif self.y != altro.y:
             return self.y < altro.y
+        elif self.z != altro.z:
+            return self.z < altro.z
     def __le__(self, altro):
-            return self.x <= altro.x and self.y <= altro.y
+            return self.x <= altro.x and \
+                self.y <= altro.y and self.z <= altro.z
         
     # Definizione criterio di uguaglianza per ricerca in strutture dati
     # Metodo equivalente a equals(...)
     def __eq__(self, altro):
         return (self.obj == altro.obj and 
-                self.x == altro.x and
-                self.y == altro.y)
+                self.x == altro.x and self.y == altro.y and self.z == altro.z)
     
     # Conversione istanza di classe in stringa
     # Metodo equivalente a ToString()
     def __str__(self):
-        return f"{self.obj}_({self.x},{self.y})"
+        return f"{self.obj}_({self.x},{self.y},{self.z})"
     
 
 # Metodi di Utilita -----------------------------------------------------------
@@ -85,17 +90,18 @@ def loadPointsFromFile(filePath):
             riga = riga.strip()
             if not riga:
                 continue
-            x_str, y_str = riga.strip("()").split(",")
-            punti.append(Point(f"P{i}", float(x_str), float(y_str)))
+            x_str, y_str, z_str = riga.strip("()").split(",")
+            punti.append(Point(f"P{i}", float(x_str), 
+                               float(y_str), float(z_str)))
     return punti
 
 # Commenti
 # (A): Inizializza il vettore contenente i punti
 # (B): Apri il file di testo al filePath
 # (C): Scorri il contenuto riga per riga + salta alla iterazione successiva
-#      se la riga e' vuota + estrai le coordinate x e y eseguendo l'operazione
-#      split in corrispondenza dei caratteri "()","," + crea nuova istanza
-#      della classe Point e aggiungila al vettore punti.
+#      se la riga e' vuota + estrai le coordinate x, y e z eseguendo 
+#      l'operazione split in corrispondenza dei caratteri "()","," + crea 
+#      nuova istanza della classe Point e aggiungila al vettore punti.
 
 
 # Algoritmo di Ordinamento MERGESORT
@@ -194,7 +200,8 @@ def closestPairOfPoints_BruteForce(P):
     for i in range(0,len(P)):                                       # (C)
         for j in range(i+1, len(P)):
             dist = math.sqrt(abs(P[i].x-P[j].x)**2+
-                             abs(P[i].y-P[j].y)**2) 
+                             abs(P[i].y-P[j].y)**2+
+                             abs(P[i].z-P[j].z)**2) 
             if distMin > dist:                                      # (D)
                 distMin = dist
                 coppiaMin = [P[i],P[j]]
@@ -218,12 +225,13 @@ def closestPairOfPoints_BruteForce(P):
 ''' 
 L'algoritmo procede secondo i seguenti passi successivi
 1) Ordinamento dei punti rispetto all'asse X + Divisione in 2 Parti
-2) Chiamata ricorsiva dell'algoritmo su entrambe le parti + Calcolo minimo δ
-3) Costruzione PL + Ordinamento dei punti rispetto all'asse Y
-4) Calcolo della minima distanza delle coppie di punti in PL
+2) Ordinamento dei punti rispetto all'asse Y + Divisione in ulteriori 2 Parti
+3) Chiamata ricorsiva dell'algoritmo sulle 4 sotto-Parti + Calcolo minimo δ
+4) Costruzione PL + Ordinamento dei punti rispetto all'asse Z
+5) Calcolo della minima distanza delle coppie di punti in PL
 
 Il costo computazionale dell'algoritmo e' determinato dal costo computazionale
-dell'ordinamento dei punti (al piu' n) contenuti in PL rispetto alle Y.
+dell'ordinamento dei punti (al piu' n) contenuti in PL rispetto alle Z.
 Dato che tale ordinamento viene eseguito sull'intera lista di punti contenuti
 in PL, il costo computazionale corrispondente risulta essere O(nlogn) e cio'
 rende il costo computazionale dell'algoritmo T(n)=O(nlog^2n)'
@@ -232,13 +240,14 @@ rende il costo computazionale dell'algoritmo T(n)=O(nlog^2n)'
 # Funzione Ausiliaria per calcolo distanza fra due punti ----------------------
 def dist2Points(p01, p02):                                  # T(n)        (P)
     return math.sqrt(abs(p01.x-p02.x)**2+
-                     abs(p01.y-p02.y)**2)                   # Θ(1) 
+                     abs(p01.y-p02.y)**2+
+                     abs(p01.z-p02.z)**2)                   # Θ(1) 
 
 # Costo Computazionale: T(n) = Θ(1)
 
 
 # Funzione Ausiliaria per calcolo distanza minima da vettore di punti ---------
-def minDistance(P):                                         # T(n)        (E)
+def minDistance(P):                                         # T(n)        (D)
     if len(P) < 2:                                          # Θ(1) 
         return math.inf, None                               # Θ(1) 
     minDist = math.inf                                      # Θ(1) 
@@ -247,7 +256,8 @@ def minDistance(P):                                         # T(n)        (E)
         if i + 1 == len(P): j = 0                           # Θ(1) 
         else: j = i + 1                                     # Θ(1) 
         distance = math.sqrt(abs(P[j].x-P[j-1].x)**2+
-                             abs(P[j].y-P[j-1].y)**2)       # Θ(1) 
+                             abs(P[j].y-P[j-1].y)**2+
+                             abs(P[j].z-P[j-1].z)**2)       # Θ(1) 
         if minDist > distance:                              # Θ(1) 
             minDist = distance                              # Θ(1) 
             coppiaMin = [P[j],P[j-1]]                       # Θ(1) 
@@ -258,29 +268,56 @@ def minDistance(P):                                         # T(n)        (E)
         
 # Funzione Ricorsiva Divide Et Impera -----------------------------------------
 def closestPairOfPoints_01_Recurs(P):                       # T(n)
-    n = len(P)                                              # Θ(1)        (D)
-    if n<=3:                                                # Θ(1)        (E)
+    n = len(P)                                              # Θ(1)        (C)
+    if n<=3:                                                # Θ(1)        (D)
         return minDistance(P)                               # Θ(1)
-    m = n//2                                                # Θ(1)
-    PS = P[0:m]                                             # Θ(n)        (F)
-    PD = P[m:n+1]                                           # Θ(n)
-    L = P[m-1].x                                            # Θ(1)        (G)
-    deltaS, coppiaS = closestPairOfPoints_01_Recurs(PS)     # T(n/2)      (H)
-    deltaD, coppiaD = closestPairOfPoints_01_Recurs(PD)     # T(n/2)      (I)
-    delta = min(deltaS, deltaD)                             # Θ(1)        (J)
-    if delta == deltaS:                                     # Θ(1) 
-        coppiaMin = coppiaS                                 # Θ(1) 
-    else:                                                   # Θ(1) 
-        coppiaMin = coppiaD                                 # Θ(1) 
+    # Ordinamento dei punti rispetto all'asse X
+    mergeSort(P, 0, len(P)-1, key=lambda pp: pp.x)          # Θ(nlogn)    (E)
+    # Divisione in 2 Parti
+    m = n//2                                                # Θ(1)        (F)
+    Lx = P[m-1].x                                           # Θ(1)
+    Psx = P[0:m]                                            # Θ(n)        
+    Pdx = P[m:n+1]                                          # Θ(n)
+    # Ordinamento dei punti rispetto all'asse Y
+    mergeSort(P, 0, len(P)-1, key=lambda pp: pp.y)          # Θ(nlogn)    (G)
+    Ly = P[m-1].y                                           # Θ(1) 
+    # Divisione in ulteriori 2 Parti
+    mergeSort(Psx, 0, len(Psx)-1, key=lambda pp: pp.y)      # Θ(nlogn)    (H)
+    mergeSort(Pdx, 0, len(Pdx)-1, key=lambda pp: pp.y)      # Θ(nlogn) 
+    m = m//2                                                # Θ(1)
+    P01 = Psx[:m]                                           # Θ(n)
+    P02 = Psx[m:]                                           # Θ(n)
+    P03 = Pdx[:m]                                           # Θ(n)
+    P04 = Pdx[m:]                                           # Θ(n)
+    # Chiamata ricorsiva dell'algoritmo sulle 4 sotto-Parti
+    delta01, coppia01 = closestPairOfPoints_01_Recurs(P01)  # T(n/4)      (I)
+    delta02, coppia02 = closestPairOfPoints_01_Recurs(P02)  # T(n/4)
+    delta03, coppia03 = closestPairOfPoints_01_Recurs(P03)  # T(n/4)
+    delta04, coppia04 = closestPairOfPoints_01_Recurs(P04)  # T(n/4)
+    # Calcolo minimo δ
+    delta = min(delta01, delta02, delta03, delta04)         # Θ(1)        (J)
+    match delta:                                            # Θ(1)  
+        case x if x == delta01:                             # Θ(1)  
+            coppiaMin = coppia01                            # Θ(1)  
+        case x if x == delta02:                             # Θ(1)  
+            coppiaMin = coppia02                            # Θ(1)  
+        case x if x == delta03:                             # Θ(1)  
+            coppiaMin = coppia03                            # Θ(1)  
+        case x if x == delta04:                             # Θ(1)  
+            coppiaMin = coppia04                            # Θ(1)  
+    # Costruzione PL
     PL = []                                                 # Θ(1)        (K)
     for point in P:                                         # Θ(n)        (L)
-        if point.x > L-delta and point.x < L+delta :        # Θ(1)
+        if  Lx-delta < point.x < Lx+delta and \
+            Ly-delta < point.y < Ly+delta:                  # Θ(1)
                 PL.append(point)                            # Θ(1)
     k = len(PL)                                             # Θ(1)        (M)
-    mergeSort(PL, 0, len(PL)-1, key=lambda pp: pp.y)        # Θ(nlogn)    (N)                                            
+    # Ordinamento dei punti rispetto all'asse Z
+    mergeSort(PL, 0, len(PL)-1, key=lambda pp: pp.z)        # Θ(nlogn)    (N)
+    # Calcolo della minima distanza delle coppie di punti in PL                                            
     for i in range(0,k-1):                                  # n*Θ(1)+Θ(1) (O)
         j = i + 1                                           # Θ(1)
-        while j < k and PL[j].y < PL[i].y + delta:          # 7*Θ(1)+Θ(1) (P)
+        while j < k and PL[j].z < PL[i].z + delta:          # 32*Θ(1)+Θ(1) (P)
             dist = dist2Points(PL[j],PL[i])                 # Θ(1)
             if (dist < delta):                              # Θ(1)
                 delta = dist                                # Θ(1)
@@ -288,68 +325,67 @@ def closestPairOfPoints_01_Recurs(P):                       # T(n)
             j += 1                                          # Θ(1)
     return delta, coppiaMin                                 # Θ(1)
 
-# Costo Computazionale: T(n) = Θ(1)+n*[(n-i)*Θ(j-i)] = Θ(n^3)
-#   T(n) = Σ_{i=0}^{n-1} Σ_{j=i}^{n-1} Θ(j-i+1) = Θ(n(n+1)(n+2)/6) = Θ(n^3)
+# Costo Computazionale: T(n) = 4*T(n/4) + Θ(nlogn) = Θ(nlog^2n)
+# (2o caso del Teorema Master con a=b=4 e k=1)
 
 
 # Funzione main ---------------------------------------------------------------
-def closestPairOfPoints_01(P):                              # T(n)
-    mergeSort(P, 0, len(P)-1, key=lambda pp: pp.x)          # Θ(nlogn)    (A)
-    distMin, coppiaMin = closestPairOfPoints_01_Recurs(P)   # Θ(nlogn)    (B)
-    coppiaMin.sort(key=lambda p: p.obj)                     # Θ(1)        (C)
+def closestPairOfPoints_01(P):                              # T(n) 
+    distMin, coppiaMin = closestPairOfPoints_01_Recurs(P)   # Θ(nlog^2n)  (A)
+    coppiaMin.sort(key=lambda p: p.obj)                     # Θ(1)        (B)
     return distMin, coppiaMin                               # Θ(1)
 
-# Costo Computazionale: T(n) = Θ(nlogn)
+# Costo Computazionale: T(n) = Θ(nlog^2n)
 
 # Commenti
-# (A): Si esegue l'ordinamento del vettore dei punti in punti sulla base della
-#      loro coordinata x. Passando in input la funzione lambda key definita
-#      come pp: pp.x, il mergeSort e' in grado di eseguire l'ordinamento sulla
-#      base dei valori delle x degli oggetti contenuti nel vettore.
-# (B): Si chiama la funzione ricorsiva per la ricerca della coppia di punti
+# (A): Si chiama la funzione ricorsiva per la ricerca della coppia di punti
 #      avente distanza reciproca minima.
 #      La funzione ritorna sia la distanza minima che la coppia di punti
 #      corrispondenti.
-# (C): Si ordina la coppia di punti a distanza minima sulla base della regola
+# (B): Si ordina la coppia di punti a distanza minima sulla base della regola
 #      di ordinamento del loro attributo obj. Scelta basata solo da esigenze
 #      di ordine/stile - nessun motivo pratico specifico
-# (D): Si calcola il numero di punti/oggetti contenuti nel vettore P.
+# (C): Si calcola il numero di punti/oggetti contenuti nel vettore P.
 #      In teoria il costo di tale operazione su un vettore/lista sarebbe Θ(n)
 #      ma operando su un vettore Python, esso ha un attributo che contiene
 #      gia' il valore della lunghezza e si aggiorna automaticamente - quindi
 #      il costo per ricavare la lunghezza del vettore e' costante: Θ(1). 
-# (E): Se il numero di punti contenuti in P e' <=3, siamo al CASO BASE.
+# (D): Se il numero di punti contenuti in P e' <=3, siamo al CASO BASE.
 #      Si calcola quindi la distanza minima tra le coppie di punti (max 3) e la
 #      si restituisce in output insieme alla coppia di punti corrispondente.
+# (E): Si esegue l'ordinamento del vettore dei punti in punti sulla base della
+#      loro coordinata x. Passando in input la funzione lambda key definita
+#      come pp: pp.x, il mergeSort e' in grado di eseguire l'ordinamento sulla
+#      base dei valori delle x degli oggetti contenuti nel vettore.
 # (F): Si costruiscono i due sotto-vettori PS e PD contenenti rispettivamente
 #      la meta' sinistra e la meta' destra dei punti di P secondo l'ordine 
 #      crescente della loro coordinata x.
-# (G): Si determina la coordinata x della linea divisoria L fra le due meta'
-#      semplicemente estraendo la coordinata x del punto medio P[m]
-# (H): Si chiama ricorsivamente la funzione sul sotto-vettore PS.
-#      Questa ritorna, come output, la distanza minima deltaS fra i punti a sx
-#      della linea L e la corrispondente coppia di punti coppiaS.
-# (I): Si chiama ricorsivamente la funzione sul sotto-vettore PD.
-#      Questa ritorna, come output, la distanza minima deltaD fra i punti a dx
-#      della linea L e la corrispondente coppia di punti coppiaD.
-# (J): Tra deltaS e deltaD, teniamo il minimo dei due e la corrispondente
-#      coppia di punti.
+# (G): E' necessario ordinare ora i punti in funzione di Y. Questo consente di
+#      calcolare la coordinata Ly del punto medio che viene utilizzata per
+#      suddividere ulteriormente a meta' il vettore dei punti.
+# (H): Si ordinano i sotto-vettori Psx e Pdx rispetto alle Y e li si
+#      suddividono in quattro sotto-vettori P01, P02, P03 e P04.
+# (I): Si chiama ricorsivamente la funzione sui sotto-vettori P01,P02,P03,P04.
+#      Questa ritorna, come output, le 4 distanze minime fra tutti i punti
+#      contenuti rispettivamente nei quattro sotto-vettori.
+# (J): Tra le 4 distanze ricavate, teniamo la minima.
 # (K): Si inizializza PL come una lista
 # (L): Si scorrono tutti i punti contenuti in P e si salvano in PL solo quelli
-#      che sono contenuti all'interno della fascia verticale di spessore
-#      L+/-delta.
-# (M): Si determina il numero di punti contenuti all'interno della fascia
+#      che sono contenuti all'interno della volume verticale di dimensioni
+#      Lx+/-delta e Ly+/-delta.
+# (M): Si determina il numero di punti contenuti all'interno del volume
 #      verticale PL (k sara' al piu' = n).
 #      Ancora una volta, anche se teoricamente il costo dell'operazione sarebbe
 #      Θ(n), in realta', usando vettori Python, essa ha costo costante Θ(1).
 # (N): Si esegue l'ordinamento dei punti in contenuti in PL sulla base della
-#      loro coordinata y. Passando in input la funzione lambda key definita
-#      come pp: pp.y, il mergeSort e' in grado di eseguire l'ordinamento sulla
-#      base dei valori delle y degli oggetti contenuti nel vettore.
+#      loro coordinata z. Passando in input la funzione lambda key definita
+#      come pp: pp.z, il mergeSort e' in grado di eseguire l'ordinamento sulla
+#      base dei valori delle z degli oggetti contenuti nel vettore.
 # (O): Si scorrono tutti i punti contenuti in PL uno ad uno e, per ciascuno di
 # (P)  essi, si calcolano le distanze fra di esso e qualunque altro punto
-#      contenuto nella fascia 2deltaxdelta. Si aggiorna quindi il valore della
-#      distanza minima finale e la corrispondente coppia di punti piu' vicini.
+#      contenuto nel parallelepipedo 2deltax2deltaxdelta. Si aggiorna quindi 
+#      il valore della distanza minima finale e la corrispondente coppia di 
+#      punti piu' vicini.
 
 
 
@@ -359,9 +395,10 @@ def closestPairOfPoints_01(P):                              # T(n)
 ''' 
 L'algoritmo procede secondo i seguenti passi successivi
 1) Ordinamento dei punti rispetto all'asse X + Divisione in 2 Parti
-2) Chiamata ricorsiva dell'algoritmo su entrambe le parti + Calcolo minimo δ
-3) Costruzione PL + Ordinamento dei punti rispetto all'asse Y
-4) Calcolo della minima distanza delle coppie di punti in PL
+2) Ordinamento dei punti rispetto all'asse Y + Divisione in ulteriori 2 Parti
+3) Chiamata ricorsiva dell'algoritmo sulle 4 sotto-Parti + Calcolo minimo δ
+4) Costruzione PL + Ordinamento dei punti rispetto all'asse Z
+5) Calcolo della minima distanza delle coppie di punti in PL
 
 Il costo computazionale dell'algoritmo e' determinato dal costo computazionale
 dell'ordinamento dei punti (al piu' n) contenuti in PL rispetto alle Y.
@@ -374,30 +411,61 @@ rende il costo computazionale dell'algoritmo T(n)=O(nlog^2n)'
 def closestPairOfPoints_02_Recurs(P):                       # T(n)
     n = len(P)                                              # Θ(1)        (C)
     if n<=3:                                                # Θ(1)        (D)
-        mergeSort(P, 0, len(P)-1, key=lambda pp: pp.y)      # Θ(3log3)    (#)
+        mergeSort(P, 0, len(P)-1, key=lambda pp: pp.z)      # Θ(3log3)    (#)
         return minDistance(P)                               # Θ(1)
-    m = n//2                                                # Θ(1)
-    PS = P[0:m]                                             # Θ(n)        (E)
-    PD = P[m:n+1]                                           # Θ(n)
-    L = P[m-1].x                                            # Θ(1)        (F)
-    deltaS, coppiaS = closestPairOfPoints_02_Recurs(PS)     # T(n/2)      (G)
-    deltaD, coppiaD = closestPairOfPoints_02_Recurs(PD)     # T(n/2)      (H)
-    P[0:m] = PS                                             # Θ(n)
-    P[m:n+1] = PD                                           # Θ(n)
-    delta = min(deltaS, deltaD)                             # Θ(1)        (I)
-    if delta == deltaS:                                     # Θ(1) 
-        coppiaMin = coppiaS                                 # Θ(1) 
-    else:                                                   # Θ(1) 
-        coppiaMin = coppiaD                                 # Θ(1)
-    merge(P, 0, m-1, n-1, key=lambda pp: pp.y)              # Θ(n)        (##)
-    PL = []                                                 # Θ(1)        (J)
-    for point in P:                                         # Θ(n)        (K)
-        if point.x > L-delta and point.x < L+delta :        # Θ(1)
+    # Ordinamento dei punti rispetto all'asse X
+    mergeSort(P, 0, len(P)-1, key=lambda pp: pp.x)          # Θ(nlogn)    (E)
+    # Divisione in 2 Parti
+    m1 = n//2                                               # Θ(1)        (F)
+    Lx = P[m1-1].x                                          # Θ(1)
+    Psx = P[0:m1]                                           # Θ(n)
+    Pdx = P[m1:n+1]                                         # Θ(n)
+    # Ordinamento dei punti rispetto all'asse Y
+    mergeSort(P, 0, len(P)-1, key=lambda pp: pp.y)          # Θ(nlogn)    (G)
+    Ly = P[m1-1].y                                          # Θ(1)
+    # Divisione in ulteriori 2 Parti
+    mergeSort(Psx, 0, len(Psx)-1, key=lambda pp: pp.y)      # Θ(nlogn)    (H)
+    mergeSort(Pdx, 0, len(Pdx)-1, key=lambda pp: pp.y)      # Θ(nlogn)
+    m2 = m1//2                                              # Θ(1)
+    P01 = Psx[:m2]                                          # Θ(n/2)
+    P02 = Psx[m2:]                                          # Θ(n/2)
+    P03 = Pdx[:m2]                                          # Θ(n/2)
+    P04 = Pdx[m2:]                                          # Θ(n/2)
+    # Chiamata ricorsiva dell'algoritmo sulle 4 sotto-Parti
+    delta01, coppia01 = closestPairOfPoints_01_Recurs(P01)  # T(n/4)      (I)
+    delta02, coppia02 = closestPairOfPoints_01_Recurs(P02)  # T(n/4)
+    delta03, coppia03 = closestPairOfPoints_01_Recurs(P03)  # T(n/4)
+    delta04, coppia04 = closestPairOfPoints_01_Recurs(P04)  # T(n/4)
+    # Calcolo minimo δ
+    delta = min(delta01, delta02, delta03, delta04)         # Θ(1)        (J)
+    match delta:                                            # Θ(1)  
+        case x if x == delta01:                             # Θ(1)  
+            coppiaMin = coppia01                            # Θ(1)  
+        case x if x == delta02:                             # Θ(1)  
+            coppiaMin = coppia02                            # Θ(1)  
+        case x if x == delta03:                             # Θ(1)  
+            coppiaMin = coppia03                            # Θ(1)  
+        case x if x == delta04:                             # Θ(1)  
+            coppiaMin = coppia04                            # Θ(1)
+    # Ordinamento vettore P tramite funzione Merge
+    Psx[:m2] = P01                                          # Θ(n/4)
+    Psx[m2:] = P02                                          # Θ(n/4)
+    Pdx[:m2] = P03                                          # Θ(n/4)
+    Pdx[m2:] = P04                                          # Θ(n/4)
+    P[0:m1] = Psx                                           # Θ(n/2)
+    P[m1:n+1] = Pdx                                         # Θ(n/2)
+    merge(P, 0, m1-1, n-1, key=lambda pp: pp.z)             # Θ(n)        (##)
+    # Costruzione PL
+    PL = []                                                 # Θ(1)        (K)
+    for point in P:                                         # Θ(n)        (L)
+        if  Lx-delta < point.x < Lx+delta and \
+            Ly-delta < point.y < Ly+delta:                  # Θ(1)
                 PL.append(point)                            # Θ(1)
-    k = len(PL)                                             # Θ(1)        (L)                                           
-    for i in range(0,k):                                    # n*Θ(1)+Θ(1) (N)
+    k = len(PL)                                             # Θ(1)        (M)
+    # Calcolo della minima distanza delle coppie di punti in PL
+    for i in range(0,k-1):                                  # n*Θ(1)+Θ(1) (O)
         j = i + 1                                           # Θ(1)
-        while j < k and PL[j].y < PL[i].y + delta:          # 7*Θ(1)+Θ(1) (O)
+        while j < k and PL[j].z < PL[i].z + delta:          # 32*Θ(1)+Θ(1) (P)
             dist = dist2Points(PL[j],PL[i])                 # Θ(1)
             if (dist < delta):                              # Θ(1)
                 delta = dist                                # Θ(1)
@@ -405,28 +473,26 @@ def closestPairOfPoints_02_Recurs(P):                       # T(n)
             j += 1                                          # Θ(1)
     return delta, coppiaMin                                 # Θ(1)
 
-# Costo Computazionale: T(n) = Θ(1)+n*[(n-i)*Θ(j-i)] = Θ(n^3)
-#   T(n) = Σ_{i=0}^{n-1} Σ_{j=i}^{n-1} Θ(j-i+1) = Θ(n(n+1)(n+2)/6) = Θ(n^3)
+# Costo Computazionale: T(n) = 4*T(n/4) + Θ(nlogn) = Θ(nlog^2n)
+# (2o caso del Teorema Master con a=b=4 e k=1)
 
 
 # Funzione main ---------------------------------------------------------------
 def closestPairOfPoints_02(P):                              # T(n)
-    mergeSort(P, 0, len(P)-1, key=lambda pp: pp.x)          # Θ(nlogn)    (A)
-    distMin, coppiaMin = closestPairOfPoints_02_Recurs(P)   # Θ(nlogn)    (B)
-    coppiaMin.sort(key=lambda p: p.obj)                     # Θ(1)
+    distMin, coppiaMin = closestPairOfPoints_02_Recurs(P)   # Θ(nlog^2n)  (A)
+    coppiaMin.sort(key=lambda p: p.obj)                     # Θ(1)        (B)
     return distMin, coppiaMin                               # Θ(1)
 
-# Costo Computazionale: T(n) = Θ(nlogn)
+# Costo Computazionale: T(n) = Θ(nlog^2n)
 
 # Commenti
-# (A): Si esegue l'ordinamento del vettore dei punti in punti sulla base della
-#      loro coordinata x. Passando in input la funzione lambda key definita
-#      come pp: pp.x, il mergeSort e' in grado di eseguire l'ordinamento sulla
-#      base dei valori delle x degli oggetti contenuti nel vettore.
-# (B): Si chiama la funzione ricorsiva per la ricerca della coppia di punti
+# (A): Si chiama la funzione ricorsiva per la ricerca della coppia di punti
 #      avente distanza reciproca minima.
 #      La funzione ritorna sia la distanza minima che la coppia di punti
 #      corrispondenti.
+# (B): Si ordina la coppia di punti a distanza minima sulla base della regola
+#      di ordinamento del loro attributo obj. Scelta basata solo da esigenze
+#      di ordine/stile - nessun motivo pratico specifico
 # (C): Si calcola il numero di punti/oggetti contenuti nel vettore P.
 #      In teoria il costo di tale operazione su un vettore/lista sarebbe Θ(n)
 #      ma operando su un vettore Python, esso ha un attributo che contiene
@@ -435,42 +501,54 @@ def closestPairOfPoints_02(P):                              # T(n)
 # (D): Se il numero di punti contenuti in P e' <=3, siamo al CASO BASE.
 #      Si calcola quindi la distanza minima tra le coppie di punti (max 3) e la
 #      si restituisce in output insieme alla coppia di punti corrispondente.
-# (E): Si costruiscono i due sotto-vettori PS e PD contenenti rispettivamente
+# (E): Si esegue l'ordinamento del vettore dei punti in punti sulla base della
+#      loro coordinata x. Passando in input la funzione lambda key definita
+#      come pp: pp.x, il mergeSort e' in grado di eseguire l'ordinamento sulla
+#      base dei valori delle x degli oggetti contenuti nel vettore.
+# (F): Si costruiscono i due sotto-vettori PS e PD contenenti rispettivamente
 #      la meta' sinistra e la meta' destra dei punti di P secondo l'ordine 
 #      crescente della loro coordinata x.
-# (F): Si determina la coordinata x della linea divisoria L fra le due meta'
-#      semplicemente estraendo la coordinata x del punto medio P[m]
-# (G): Si chiama ricorsivamente la funzione sul sotto-vettore PS.
-#      Questa ritorna, come output, la distanza minima deltaS fra i punti a sx
-#      della linea L e la corrispondente coppia di punti coppiaS.
-# (H): Si chiama ricorsivamente la funzione sul sotto-vettore PD.
-#      Questa ritorna, come output, la distanza minima deltaD fra i punti a dx
-#      della linea L e la corrispondente coppia di punti coppiaD.
-# (I): Tra deltaS e deltaD, teniamo il minimo dei due e la corrispondente
-#      coppia di punti.
-# (J): Si inizializza PL come una lista
-# (K): Si scorrono tutti i punti contenuti in P e si salvano in PL solo quelli
-#      che sono contenuti all'interno della fascia verticale di spessore
-#      L+/-delta.
-# (L): Si determina il numero di punti contenuti all'interno della fascia
+# (G): E' necessario ordinare ora i punti in funzione di Y. Questo consente di
+#      calcolare la coordinata Ly del punto medio che viene utilizzata per
+#      suddividere ulteriormente a meta' il vettore dei punti.
+# (H): Si ordinano i sotto-vettori Psx e Pdx rispetto alle Y e li si
+#      suddividono in quattro sotto-vettori P01, P02, P03 e P04.
+# (I): Si chiama ricorsivamente la funzione sui sotto-vettori P01,P02,P03,P04.
+#      Questa ritorna, come output, le 4 distanze minime fra tutti i punti
+#      contenuti rispettivamente nei quattro sotto-vettori.
+# (J): Tra le 4 distanze ricavate, teniamo la minima.
+# (K): Si inizializza PL come una lista
+# (L): Si scorrono tutti i punti contenuti in P e si salvano in PL solo quelli
+#      che sono contenuti all'interno della volume verticale di dimensioni
+#      Lx+/-delta e Ly+/-delta.
+# (M): Si determina il numero di punti contenuti all'interno del volume
 #      verticale PL (k sara' al piu' = n).
 #      Ancora una volta, anche se teoricamente il costo dell'operazione sarebbe
 #      Θ(n), in realta', usando vettori Python, essa ha costo costante Θ(1).
-# (N): Si scorrono tutti i punti contenuti in PL uno ad uno e, per ciascuno di
-# (O)  essi, si calcolano le distanze fra di esso e qualunque altro punto
-#      contenuto nella fascia 2deltaxdelta. Si aggiorna quindi il valore della
-#      distanza minima finale e la corrispondente coppia di punti piu' vicini.
+# (N): Si esegue l'ordinamento dei punti in contenuti in PL sulla base della
+#      loro coordinata z. Passando in input la funzione lambda key definita
+#      come pp: pp.z, il mergeSort e' in grado di eseguire l'ordinamento sulla
+#      base dei valori delle z degli oggetti contenuti nel vettore.
+# (O): Si scorrono tutti i punti contenuti in PL uno ad uno e, per ciascuno di
+# (P)  essi, si calcolano le distanze fra di esso e qualunque altro punto
+#      contenuto nel parallelepipedo 2deltax2deltaxdelta. Si aggiorna quindi 
+#      il valore della distanza minima finale e la corrispondente coppia di 
+#      punti piu' vicini.
+
 # (#): Si esegue l'ordinamento dei max 3 punti contenuti in P nel caso base
-#      in funzione delle loro coordinate y. Dato che il numero dei punti e'
+#      in funzione delle loro coordinate z. Dato che il numero dei punti e'
 #      piccolo e costante (e' sempre al massimo 3, qualunque sia il valore
 #      totale di n), il costo per ordinarli (usando il mergesort, per esempio)
 #      e' costante.
 # (##):Anziche' eseguire l'ordinamento tramite mergesort di tutti i punti
-#      contenuti in PL, basta eseguire il merge su PS e PD.
-#      Eseguendo l'ordinamento su y gia' in tutti i casi base (vei (#)),
-#      possiamo essere certi che PS e PD sono gia' essi stessi ordinati su y
-#      e quindi PL ordinato su y si ottiene semplicemente chiamando su di essi
+#      contenuti in PL, basta eseguire il merge su Psx e Pdx.
+#      Eseguendo l'ordinamento su z gia' in tutti i casi base (vedi (#)),
+#      possiamo essere certi che Psx e Pdx sono gia' essi stessi ordinati su z
+#      e quindi PL ordinato su z si ottiene semplicemente chiamando su di essi
 #      la sotto-funzione merge del mergeSort.
+#      Purtroppo, nel caso 3D, questo stratagemma non e' sufficiente per
+#      abbassare il costo computazionale dell'algoritmo in quanto resta
+#      da eseguire l'ordinamento dei punti anche in X e in Y.
 
 
 " ESEMPI ********************************************************************"
@@ -486,14 +564,12 @@ Si necessita quindi verificare se i due punti piu' vicini presentino
 distanza d < 0.1mm.
 In tal caso, si dimostra che la scansione e' affetta da un problema di 
 elaborazione ed e' quindi necessario eseguirla nuovamente.
-A) Risolvere il problema in 2D con algoritmo di forza bruta O(n2) e 
-   con algoritmo Divide Et Impera O(nlogn) confrontando i tempi di esecuzione.
-B) Risolvere il problema in 3D modificando opportunamente l'algoritmo 
-   Divide Et Impera.
+Risolvere il problema in 3D con algoritmo di forza bruta O(n2) e 
+con algoritmo Divide Et Impera O(nlogn) confrontando i tempi di esecuzione.
 """
 
 # Lettura Punti da file di testo esterno ed Estrazione di un sotto-gruppo
-pointsPool = loadPointsFromFile("input_1MillionPoints.txt")
+pointsPool = loadPointsFromFile("input_1Million3DPoints.txt")
 numPoints = 10000
 points = pointsPool[0:numPoints-1]
 # Algortimo Iterativo di Forza Bruta [O(n^2)]
@@ -513,7 +589,7 @@ distLim = 0.1
 
 print(
     "\n---------------------------------------------------------------------\n"
-    "Divide Et Impera - Coppia di Punti piu' vicini':\n"
+    "Divide Et Impera - Coppia di Punti piu' vicini - Caso 3D:\n"
     "Esempio - Rilevamento tramite Nuvola di Punti\n"
     "------------------------------------------------\n"
     "-> Algoritmo Iterativo di Forza Bruta in O(n^2):\n"
@@ -528,7 +604,7 @@ print(
     " - Coppia di Punti: " + ", ".join(str(pp) for pp in coppiaMin01) + "\n" +
     " - Tempo di Esecuzione: " + str(round(deltat01,4)) + " s\n" 
     "------------------------------------------------\n"
-    "-> Algoritmo Ricorsivo Efficiente O(nlogn):\n"
+    "-> Algoritmo Ricorsivo Efficiente O(nlog^2n):\n"
     " - Numero Punti: " + str(numPoints) + "\n"
     " - Distanza Minima: " + str(round(distMin02,3)) + " mm\n" +
     " - Coppia di Punti: " + ", ".join(str(pp) for pp in coppiaMin02) + "\n" +
