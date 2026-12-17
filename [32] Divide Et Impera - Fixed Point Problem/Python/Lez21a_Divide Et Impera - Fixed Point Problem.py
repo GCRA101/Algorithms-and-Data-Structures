@@ -212,7 +212,7 @@ Si valuti e si confronti il tempo di esecuzione di ciascuno.
 """
 
 # Lettura Valori da file di testo esterno ed Estrazione di un sotto-gruppo
-valuesPool = [int(x) for x in loadValuesFromFile("1M_values.txt")]
+valuesPool = [int(x) for x in loadValuesFromFile("1M_values_FP.txt")]
 i, j = 0, 500000
 numValues = j-i
 sub_array1 = valuesPool[i:j]
