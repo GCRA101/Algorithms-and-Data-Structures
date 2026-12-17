@@ -215,16 +215,22 @@ Si valuti e si confronti il tempo di esecuzione di ciascuno.
 valuesPool = [int(x) for x in loadValuesFromFile("1M_values.txt")]
 i, j = 0, 500000
 numValues = j-i
-sub_array = valuesPool[i:j]
-mergeSort(sub_array,0,len(sub_array)-1)
-# Algortimo di Forza Bruta [O(nlogn)]
+sub_array1 = valuesPool[i:j]
+sub_array2 = valuesPool[i:j]
+mergeSort(sub_array1,0,len(sub_array1)-1)
+# Algortimo di Forza Bruta [O(n)]
 t00i = time.perf_counter()  
-fp00 = fixedPoint_BruteForce(sub_array)
+fp00 = fixedPoint_BruteForce(sub_array1)
 deltat00 = time.perf_counter() - t00i
-# Divide Et Impera - Algortimo Fixed Point [O(n)]
+# Divide Et Impera - Algortimo Fixed Point [O(logn)]
 t01i = time.perf_counter()  
-fp01 = fixedPoint(sub_array,0,len(sub_array)-1)
+fp01 = fixedPoint(sub_array1,0,len(sub_array1)-1)
 deltat01 = time.perf_counter() - t01i
+# Divide Et Impera - Ordinamento + Algortimo Fixed Point [O(nlogn+n)]
+t02i = time.perf_counter()
+mergeSort(sub_array2,0,len(sub_array2)-1)
+fp02 = fixedPoint(sub_array2,0,len(sub_array2)-1)
+deltat02 = time.perf_counter() - t02i
 
 print(
     "\n---------------------------------------------------------------------\n"
@@ -241,7 +247,11 @@ print(
     " - Punto Fisso " + str(fp01[0]) + "\n" +
     " - Tempo di Esecuzione: " + str(round(deltat01*1000,3)) + " ms\n" 
     "------------------------------------------------\n"
-
+    "-> Ordinamento + Algoritmo Fixed Point in O(nlogn+n):\n"
+    " - Numero Valori: " + str(numValues) + "\n"
+    " - Punto Fisso " + str(fp02[0]) + "\n" +
+    " - Tempo di Esecuzione: " + str(round(deltat02*1000,3)) + " ms\n" 
+    "------------------------------------------------\n"
 )
 
 
