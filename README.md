@@ -2,7 +2,7 @@
 
 An implementation-first guide to algorithms, data structures and graph theory, developed from the **Introduzione agli Algoritmi** (Introduction to Algorithms) and **Progettazione di Algoritmi** (Algorithms Design) coursework at **Sapienza University of Rome**.
 
-Explore **28 numbered topics**, from computational complexity, searching, and sorting to graph algorithms, greedy optimization, approximation algorithms, and divide and conquer. The collection is primarily written in **Python**, with worked exercises, Jupyter notebooks, complexity annotations, and diagrams that connect the theory to concrete implementations. Selected examples also use Go and Java.
+Explore **33 numbered topics**, from computational complexity, searching, and sorting to graph algorithms, greedy optimization, approximation algorithms, and divide and conquer. The collection is primarily written in **Python**, with worked exercises, Jupyter notebooks, complexity annotations, and diagrams that connect the theory to concrete implementations. Selected examples also use Go and Java.
 
 This is a learning and reference collection, not a packaged, production-ready algorithms library. Most source comments, exercises, and many identifiers are **in Italian**; this README provides an English navigation guide.
 
@@ -57,6 +57,9 @@ Follow the numbers for a broad learning sequence, or open a topic directly. Fold
 | [28 - Divide and conquer: exponentiation](<./[28] Divide Et Impera - Exponentiation/>) | Iterative powers versus recursive exponentiation by squaring. |
 | [29 - Divide and conquer: maximum subarray](<./[29] Divide Et Impera - Max SubArray Problem/>) | Cubic and quadratic iterative algorithms versus a recursive divide-and-conquer approach, with worked examples and a diagram. |
 | [30 - Divide and conquer: closest pair of points](<./[30] Divide Et Impera - Closest Pair of Points Problem/>) | Recursive closest-pair algorithms, comparing O(n log^2 n) and O(n log n) variants. |
+| [31 - Divide and conquer: selection problem](<./[31] Divide Et Impera - Selection Problem/>) | Selection algorithms for order statistics, including deterministic pivot strategies and complexity analysis. |
+| [32 - Divide and conquer: fixed point problem](<./[32] Divide Et Impera - Fixed Point Problem/>) | Fixed-point search in sorted arrays, with logarithmic and hybrid approaches. |
+| [33 - Divide and conquer: counting occurrences and inversions](<./[33] Divide Et Impera - Counting Occurrences&Inversions/>) | Counting occurrences and inversion counting techniques with divide-and-conquer implementations. |
 
 ## Contributing
 
