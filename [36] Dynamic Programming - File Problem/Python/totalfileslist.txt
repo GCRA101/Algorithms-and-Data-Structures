@@ -1,0 +1,100 @@
+Coq con MathComp e Iris (build): 8000 MB
+Substance 3D Painter con Smart Materials: 5504 MB
+Tekla BIMsight: 577 MB
+FEMA P-58 (PDF): 1 MB
+Unreal Engine 5.4 (installazione completa): 49024 MB
+Utah Teapot (OBJ): 1 MB
+Karp 1972 Reducibility among Combinatorial Problems (PDF): 1 MB
+Modello federato ospedale (Revit e IFC): 121344 MB
+Blender 4.2 con Asset Library: 3968 MB
+Femap con NX Nastran: 3009 MB
+BFPRT 1973 Time Bounds for Selection (PDF): 1 MB
+BHoM toolkit (installer): 1217 MB
+Nuvola di punti E57 di un edificio: 71040 MB
+ETABS 22: 3008 MB
+Turing 1936 On Computable Numbers (PDF): 1 MB
+STAAD.Pro 2024: 6016 MB
+Crytek Sponza (OBJ e texture): 321 MB
+Hopcroft Motwani Ullman Automata Theory (PDF): 1 MB
+Hoare 1961 Algorithm 65 FIND (PDF): 1 MB
+ZBrush 2024: 3585 MB
+ShapeNetCore v2 (dataset di modelli 3D): 33024 MB
+Stanford Happy Buddha (PLY): 257 MB
+Kleinberg e Tardos Algorithm Design (PDF): 65 MB
+Autodesk Maya 2025: 8000 MB
+Bentley OpenBuildings Designer: 14016 MB
+Isabelle con Archive of Formal Proofs: 6016 MB
+Strand7 R3: 1217 MB
+Dijkstra EWD (archivio dei manoscritti): 321 MB
+Matterport3D (sottoinsieme): 89985 MB
+KeyShot 2024: 4993 MB
+midas Gen: 2497 MB
+BIMcollab Zoom: 257 MB
+Snowdon Towers Sample Structure (RVT): 129 MB
+Robot Structural Analysis Professional 2025: 8000 MB
+Wikipedia EN (dump testuale): 25024 MB
+Common Crawl (un segmento WARC): 59969 MB
+Dragon Book Compilers (PDF): 1 MB
+Sipser Theory of Computation (PDF): 1 MB
+Amazon Lumberyard Bistro (scena): 1473 MB
+Houdini 20 (installazione completa): 4480 MB
+SAT Competition (istanze di benchmark): 100992 MB
+Schependomlaan (IFC): 65 MB
+DIMACS Implementation Challenges (grafi): 9984 MB
+Autodesk Navisworks Manage 2025: 9984 MB
+Autodesk 3ds Max 2025: 6976 MB
+Allplan 2024: 6976 MB
+SAP2000 v25: 1473 MB
+ACI 318-19 (PDF): 1 MB
+Autodesk Revit 2025 con librerie: 26048 MB
+Knuth TAOCP volumi 1-4A (PDF): 897 MB
+Modello BIM di un ponte (IFC e Revit): 110017 MB
+RFEM 6: 3968 MB
+Vectorworks 2024: 4993 MB
+SketchUp Pro 2024: 897 MB
+ASCE 7-22 (PDF): 65 MB
+OEIS (database completo): 1984 MB
+COBie (modelli e template): 1 MB
+AISC Steel Construction Manual (PDF): 65 MB
+BlenderBIM con IfcOpenShell e modelli: 3968 MB
+CSI Bridge: 1985 MB
+SOFiSTiK 2024: 6016 MB
+MIT OCW 6.006 e 6.046 (video lezioni): 19968 MB
+arXiv cs.CC e cs.DS (full text): 17984 MB
+PEER NGA-West2 (accelerogrammi): 61056 MB
+Stanford Bunny (PLY): 65 MB
+Cinema 4D 2024 con Redshift: 3520 MB
+Lezioni di Progettazione di Algoritmi (slide PDF): 257 MB
+Blender Barbershop (scena demo): 385 MB
+Stanford Dragon (PLY): 193 MB
+Stanford Armadillo (PLY): 129 MB
+Stanford SNAP (raccolta di grafi): 41024 MB
+ModelNet40 (dataset): 1985 MB
+Graphisoft Archicad 27: 8000 MB
+Rosetta Code (dump): 321 MB
+CLRS Introduction to Algorithms 4th ed (PDF): 1 MB
+Objaverse (sottoinsieme LVIS): 76032 MB
+OpenSees con esempi: 513 MB
+ANSYS Mechanical 2024 R2: 46016 MB
+Lean 4 con mathlib4 (build completa): 12032 MB
+Abaqus 2024: 17984 MB
+Rhino 8 con Grasshopper e plugin: 1984 MB
+Speckle Server (immagini Docker): 1089 MB
+Quixel Megascans (libreria base): 96000 MB
+Solibri Office: 1984 MB
+Karamba3D: 193 MB
+IFC 4.3 schema (buildingSMART): 1 MB
+Oasys Suite: 1985 MB
+Risultati time-history di un grattacielo (OpenSees): 70017 MB
+Duplex Apartment (IFC): 1 MB
+Thingi10K (dataset di modelli): 5697 MB
+Revit Advanced Sample Project (RVT): 65 MB
+FreeCAD 0.21: 769 MB
+ISO 19650 (PDF): 1 MB
+buildingSMART IFC test files (raccolta): 6016 MB
+LS-DYNA (esempi, modelli e manuali): 31040 MB
+dRofus: 705 MB
+Eurocodes EN 1990-1999 (PDF): 321 MB
+MSC Nastran 2024: 3969 MB
+TSPLIB e istanze Concorde: 3968 MB
+Tekla Structures 2024: 12032 MB

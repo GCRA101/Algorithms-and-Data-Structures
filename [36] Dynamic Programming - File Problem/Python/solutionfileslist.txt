@@ -1,0 +1,44 @@
+Capacita' del disco C = 1000000 MB (1 TB). Soluzione ottima: 42 file, 1000000 MB (disco pieno).
+
+Modello federato ospedale (Revit e IFC): 121344 MB
+SAT Competition (istanze di benchmark): 100992 MB
+Quixel Megascans (libreria base): 96000 MB
+Objaverse (sottoinsieme LVIS): 76032 MB
+Nuvola di punti E57 di un edificio: 71040 MB
+PEER NGA-West2 (accelerogrammi): 61056 MB
+Unreal Engine 5.4 (installazione completa): 49024 MB
+ANSYS Mechanical 2024 R2: 46016 MB
+Stanford SNAP (raccolta di grafi): 41024 MB
+ShapeNetCore v2 (dataset di modelli 3D): 33024 MB
+LS-DYNA (esempi, modelli e manuali): 31040 MB
+Autodesk Revit 2025 con librerie: 26048 MB
+Wikipedia EN (dump testuale): 25024 MB
+MIT OCW 6.006 e 6.046 (video lezioni): 19968 MB
+arXiv cs.CC e cs.DS (full text): 17984 MB
+Abaqus 2024: 17984 MB
+Bentley OpenBuildings Designer: 14016 MB
+Lean 4 con mathlib4 (build completa): 12032 MB
+Tekla Structures 2024: 12032 MB
+DIMACS Implementation Challenges (grafi): 9984 MB
+Autodesk Navisworks Manage 2025: 9984 MB
+Coq con MathComp e Iris (build): 8000 MB
+Autodesk Maya 2025: 8000 MB
+Robot Structural Analysis Professional 2025: 8000 MB
+Graphisoft Archicad 27: 8000 MB
+Autodesk 3ds Max 2025: 6976 MB
+Allplan 2024: 6976 MB
+STAAD.Pro 2024: 6016 MB
+Isabelle con Archive of Formal Proofs: 6016 MB
+SOFiSTiK 2024: 6016 MB
+buildingSMART IFC test files (raccolta): 6016 MB
+Substance 3D Painter con Smart Materials: 5504 MB
+Houdini 20 (installazione completa): 4480 MB
+Blender 4.2 con Asset Library: 3968 MB
+RFEM 6: 3968 MB
+BlenderBIM con IfcOpenShell e modelli: 3968 MB
+TSPLIB e istanze Concorde: 3968 MB
+Cinema 4D 2024 con Redshift: 3520 MB
+ETABS 22: 3008 MB
+OEIS (database completo): 1984 MB
+Rhino 8 con Grasshopper e plugin: 1984 MB
+Solibri Office: 1984 MB
