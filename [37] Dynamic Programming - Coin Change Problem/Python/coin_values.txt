@@ -1,0 +1,8 @@
+Moneta da 1 centesimo: 1 cent
+Moneta da 2 centesimi: 2 cent
+Moneta da 5 centesimi: 5 cent
+Moneta da 10 centesimi: 10 cent
+Moneta da 20 centesimi: 20 cent
+Moneta da 50 centesimi: 50 cent
+Moneta da 1 euro: 100 cent
+Moneta da 2 euro: 200 cent
