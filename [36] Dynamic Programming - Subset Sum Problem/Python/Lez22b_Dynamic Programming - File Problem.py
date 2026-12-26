@@ -233,22 +233,17 @@ def file_Recursion_01(S,C):                                   # T(n)     (A)
 # Versione 02 - Ritorna anche indici files selezionati (Versione Modificata) --
 
 def __file_Recursion_02(S,k,d):                               # R(k)
-    if k == 0: return 0, None                                 # Θ(1)     (D)
-    best, sol = __file_Recursion_02(S, k-1, d)                # R(k-1)   (E)
-    if S[k-1]<=d:                                             # Θ(1)     (F)
+    if k == 0: return 0, []                                   # Θ(1)     (C)
+    best, sol = __file_Recursion_02(S, k-1, d)                # R(k-1)   (D)
+    if S[k-1]<=d:                                             # Θ(1)     (E)
         v, s = __file_Recursion_02(S, k-1, d-S[k-1])          # R(k-1)
         if S[k-1]+v > best:                                   # Θ(1)
-            best, sol = S[k-1]+v, (k-1, s)                    # Θ(1)
+            s.append(k-1)                                     # Θ(1)
+            best, sol = S[k-1]+v, s                           # Θ(1)
     return best, sol                                          # Θ(1)     (G)
 
 def file_Recursion_02(S,C):                                   # T(n)     (A)
-    best, sol = __file_Recursion_02(S,len(S),C)               # R(n)     (B)
-    solIndices = []                                           # Θ(1)
-    while sol is not None:                                    # Θ(n)     (C)
-        solIndices.append(sol[0])                             # Θ(1)
-        sol = sol[1]                                          # Θ(1)
-    solIndices.reverse()                                      # Θ(n)     (H)
-    return best, solIndices                                   # Θ(1)
+    return __file_Recursion_02(S,len(S),C)                    # R(n)     (B)
 
 
 # Complessita' Temporale: T(n) = R(n) + Θ(n) = Ω(n), O(2ⁿ)
@@ -272,24 +267,19 @@ def file_Recursion_02(S,C):                                   # T(n)     (A)
 # Commenti
 # Nota: nella slide S e' indicizzato da 1; in python S[k-1] = S[k] della slide.
 # (A): Funzione di facciata: chiama la funzione ricorsiva, che restituisce
-#      valore e soluzione, e poi trasforma la soluzione in una lista di indici.
+#      valore e soluzione.
 # (B): Chiamata della funzione interna/privata ricorsiva sui primi n file e
-#      sulla capacita' C: restituisce la coppia (valore, catena delle scelte).
-# (C): Si percorre la catena di coppie (indice, resto) dalla testa fino a None,
-#      copiando gli indici dei file scelti nella lista: al piu' n iterazioni.
-# (D): CASO BASE: Quando il numero di files e' nullo il valore e' 0 e la
+#      sulla capacita' C: restituisce la coppia (valore, lista indici scelti).
+# (C): CASO BASE: Quando il numero di files e' nullo il valore e' 0 e la
 #      soluzione e' vuota (None).
-# (E): PASSO RICORSIVO I: Si esclude il file corrente (indice k-1) e si
+# (D): PASSO RICORSIVO I: Si esclude il file corrente (indice k-1) e si
 #      chiama la funzione sui restanti k-1 file senza ridurre la capacita' d.
 #      Si ottengono il valore best e la soluzione sol di questo ramo.
-# (F): PASSO RICORSIVO II: Se e solo se il file corrente entra (S[k-1] <= d) si
+# (E): PASSO RICORSIVO II: Se e solo se il file corrente entra (S[k-1] <= d) si
 #      calcola il secondo ramo (valore v e soluzione s con capacita' d-S[k-1]).
 #      Se S[k-1]+v e' maggiore di best, il file va incluso: si aggiorna best e
-#      la nuova soluzione e' la coppia (k-1, s), cioe' l'indice k-1 messo in
-#      testa alla catena s. A parita' di valore si preferisce non includerlo.
+#      si aggiunge l'indice del file corrispondente alla lista/vettore s.
 # (G): Si restituisce la coppia (valore, soluzione) del sotto-problema.
-# (H): Gli indici sono stati raccolti dall'ultimo file al primo: li si ordina
-#      invertendo la lista.
 
 
 # RICOSTRUZIONE della SOLUZIONE in Θ(n)
