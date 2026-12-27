@@ -111,6 +111,7 @@ basso (si calcolano tutti i sotto-problemi, dal piu' piccolo al piu' grande).
 
 # Librerie --------------------------------------------------------------------
 import time
+import math
 
 # Classi di utilita' ----------------------------------------------------------
 
@@ -290,7 +291,7 @@ def knapsack_Recursion_02(objs,C):                            # T(n)     (A)
 #                         T(n) = Θ(2ⁿ) + Θ(n) = Θ(2ⁿ)      CASO PEGGIORE (**)
 #                         R(k) = R(k-1)   + Θ(1) = Θ(k)    se S[k] > d
 #                         R(k) = 2*R(k-1) + Θ(1) = Θ(2^k)  se S[k] <= d
-# Complessita' Spaziale:  S(n) = Θ(n)                      CASO MIGLIORE (*)
+# Complessita' Spaziale:  S(n) = Ω(n)                      CASO MIGLIORE (*)
 #                         S(n) = O(n²)                     CASO PEGGIORE (**)
 # (*):  Caso in cui tutti gli oggetti hanno peso weights[k]>c. Quindi nessun
 #       oggetto viene inserito, la soluzione e' vuota e viene eseguito solo uno 
@@ -559,7 +560,279 @@ def knapsack_Iteration_DP(objs,C):                              # T(n,C)
 #      ricostruzione, ricavata dalla tabella di memoizzazione, con costo Θ(n)
 #      contro il Θ(nC) della tabella.
 
+
+# RAPPRESENTAZIONE TRAMITE GRAFI in Θ(nC)
+# ----------------------------------------------------------------------------
+''' 
+Il problema dello zaino puo' essere ricondotto a un problema su grafi: in
+particolare un problema di ricerca del cammino massimo su un DAG (Directed 
+Acyclic Graph).
+La ricerca del cammino massimo su un grafo e' un problema difficile in generale
+e che richiede l'utilizzo di un algoritmo di approssimazione.
+Quando, pero', il grafo e' un DAG, tale problema puo' essere risolto in forma
+esatta proprio tramite la programmazione dinamica.
+Tale metodo prevede i seguenti passi risolutivi:
+    1) Costruzione del grafo DAG che rappresenta il problema
+        - Ogni nodo corrisponde alla configurazione (i,c) dove i e' l'indice di
+          uno degli n oggetti e c e' il peso inserito all'interno dello zaino.
+          Ogni possibile combinazione di i e c deve essere rappresentata da 1
+          nodo. Gli archi che connettono i nodi rappresentano il cambiamento di
+          stato che si ottiene nell'aggiungere allo zaino l'oggetto di indice
+          i+1 dove (i,c)->(i+1,c+pi) rappresentano i due nodi alle estremita'
+          dell'arco. L'arco ha peso vi+1 che e' il valore dell'oggetto i+1.
+          Infine si aggiunge nel grafo un nodo pozzo z che rappresenta la fine
+          del cammino e in cui si connettono tutti i nodi (n,c) con un arco di
+          peso = 0. Infatti, se tutti gli n oggetti sono inseriti nello zaino,
+          non e' piu' possibile accrescere il valore contenuto in esso.
+    2) Ricerca del Cammino di Peso Massimo nel grafo DAG
+        - I nodi facenti parte del cammino di peso massimo rappresentano tutti
+          i cambi di stato dello zaino in termini di oggetti aggiunti e
+          modifica sequenziale del peso contenuto in esso e che consentono di
+          ottenere la massima somma di valori dati dai pesi degli archi.
+'''
+
+# Classi di utilita' ----------------------------------------------------------
+
+class GraphNode:
     
+    def __init__(self, i, c, w):
+        self.i = i
+        self.c = c
+        self.w = w
+
+    # Definizione criterio di ordinamento per strutture dati ordinabili
+    # Metodi equivalenti a compareTo(...)
+    # Si ordina per dimensione crescente e, a parita' di dimensione, per nome
+    def __lt__(self, other):
+        if not isinstance(other, GraphNode):
+            return NotImplemented
+        if self.i < other.i:
+            return True
+        elif self.i == other.i and self.c < other.c:
+            return True
+        else:
+            return False
+        
+    def __le__(self, other):
+        if not isinstance(other, GraphNode):
+            return NotImplemented
+        if self.i < other.i:
+            return True
+        elif self.i == other.i and self.c <= other.c:
+            return True
+        else:
+            return False
+
+    def __gt__(self, other):
+        if not isinstance(other, GraphNode):
+            return NotImplemented
+        if self.i > other.i:
+            return True
+        elif self.i == other.i and self.c > other.c:
+            return True
+        else:
+            return False
+        
+    def __ge__(self, other):
+        if not isinstance(other, GraphNode):
+            return NotImplemented
+        if self.i > other.i:
+            return True
+        elif self.i == other.i and self.c >= other.c:
+            return True
+        else:
+            return False
+
+    # Definizione criterio di uguaglianza per ricerca in strutture dati
+    # Metodo equivalente a equals(...)
+    def __eq__(self, other):
+        if not isinstance(other, GraphNode):
+            return NotImplemented
+        return self.i == other.i and self.c == other.c
+
+    # Necessario per usare GraphNode in set e come chiavi di dizionari: 
+    # va definito insieme a __eq__ e coerente con esso
+    def __hash__(self):
+        return hash((self.i, self.c))
+
+    # Conversione istanza di classe in stringa
+    # Metodo equivalente a ToString()
+    def __str__(self):
+        return f"({self.i}, {self.c})_w={self.w}"
+
+        
+# Costruzione Lista di Adiacenza del Grafo DAG --------------------------------
+
+def buildDAGAdjList(objs, C):                            # T(n,m)          (A)
+    n = len(objs)                                        # Θ(n)            (B)
+    w = [obj.weight for obj in objs]                     # Θ(n)
+    v = [obj.value for obj in objs]                      # Θ(n)
+    adjList = {}                                         # Θ(1)            (C)
+    z = GraphNode(math.inf, math.inf, 0)                 # Θ(1)            (D)
+    for i in range(0,n+1):                               # (n+1)*Θ(1)+Θ(1) (E)
+        for c in range(0,C+1):                           # (C+1)*Θ(1)+Θ(1)
+            i_c = GraphNode(i,c,0)                       # Θ(1)
+            if i<n:                                      # Θ(1)            (F)
+                i_c1 = GraphNode(i+1,c,0)                # Θ(1)
+                adjList[i_c]=[(i_c1,0)]                  # Θ(1)
+                if c+w[i]<=C:                            # Θ(1)
+                    i_c2 = GraphNode(i+1, c+w[i],0)      # Θ(1)
+                    adjList[i_c].append((i_c2,v[i]))     # Θ(1)
+            else:                                        # Θ(1)
+                adjList[i_c]=[(z,0)]                     # Θ(1)
+    adjList[z] = []                                      # Θ(1)            (G)
+    return adjList                                       # Θ(1)            (H)
+
+# Complessita' Temporale: T(n,m) = Θ(nC) - CASO PEGGIORE/MIGLIORE
+# Complessita' Spaziale:  S(n,C) = Θ(nC) - CASO PEGGIORE/MIGLIORE
+
+# Commenti
+# (A): Funzione per la creazione della lista di adiacenza che rappresenta il
+#      Grafo Diretto Aciclico (DAG) usato per modellare il Problema dello Zaino
+# (B): Si calcola il numero degli oggetti disponibili. In teoria il costo di 
+#      tale operazione e' Θ(n), ma in Python e' Θ(1).
+#      Si costruiscono inoltre i vettori dei pesi e dei valori degli oggetti
+#      estraendoli da essi.
+# (C): Si inizializza la lista di adiacenza con una struttura dati di tipo
+#      Hash Table (Dizionario).
+# (D): Si crea il Nodo Pozzo Z fondamentale per la costruzione del grafo che
+#      usiamo per modellare il problema dello zaino.
+# (E): Dato che ogni nodo modella lo stato <i,c>, usiamo un doppio loop su i e
+#      c per creare tutti i possibili nodi <i,c> che faranno parte del grafo.
+# (F): Se i=n, vuol dire che non ci sono piu' oggetti da poter aggiungere allo
+#      zaino e quindi lo stato successivo del sistema non puo' altro che essere
+#      il termine del cammino rappresentato, appunto, dal nodo pozzo Z.
+#      Se, invece, i<n, vuol dire che ci sono ancora oggetti da poter inserire
+#      e in qualsiasi stato ci troviamo, abbiamo due opzioni: scartare 
+#      l'iesimo oggetto (quindi spostarci nello stato <i+1,c>) oppure inserire
+#      l'iesimo oggetto e spostarci nello stato <i+1,c+pi>.
+# (G): Dato che il nodo Pozzo Z non ha archi uscenti, esso non verrebbe
+#      aggiunto dal doppio-for-loop come chiave della lista di adiacenza in 
+#      quanto corrisponde a una lista di vicini vuoti.
+#      Da letteratura di scienza degli algoritmi, la lista di adiacenza di un
+#      grafo deve, pero', contenere tutti i nodi come chiavi....anche quelli
+#      che non hanno archi uscenti e solo archi entranti. Questo ci aiutera'
+#      anche nella costruzione della lista di adiacenza inversa.
+# (H): Completata la costruzione della lista di adiacenza, la si restituisce
+#      come output finale dell'algoritmo.
+
+
+# Inversione Lista di Adiacenza del Grafo DAG ---------------------------------
+
+def reverseDAGAdjList(adjList):                           # T(n,C)         (A)
+    adjListT = {key: [] for key in adjList}               # Θ(n)           (B)
+    for key in adjList:                                   # n*Θ(1)+Θ(1)    (C)
+        for value in adjList[key]:                        # k*Θ(1)+Θ(1)
+            adjListT[value[0]].append((key,value[1]))     # Θ(1)
+    return adjListT                                       # Θ(1)           (D)
+
+# Complessita' Temporale: T(n,m) = Θ(n+m) = Θ(nC) - CASO PEGGIORE/MIGLIORE
+# Complessita' Spaziale:  S(n,C) = Θ(n+m) = Θ(nC) - CASO PEGGIORE/MIGLIORE            
+
+# Commenti
+# (A): Funzione per l'inversione della lista di adiacenza che rappresenta il
+#      grafo DAG. Mentre nella lista di adiacenza, ciascun nodo e' associato
+#      alla lista di nodi che ricevono archi diretti da esso...nella lista di
+#      adiacenza inversa, ciascun nodo e' associato alla lista di nodi da cui
+#      riceve un arco diretto in ingresso.
+# (B): Si inizializza la lista di adiacenza inversa come una struttura dati di
+#      tipo Hash Table (Dizionario) con una chiave per ciascun nodo/chiave
+#      della lista di adiacenza e lista vuota associata a ciascuna.
+# (C): Per ciascuna chiave (nodo) della lista di adiacenza, si estrae ciascuno
+#      dei nodi vicini contenuti nella sotto-lista corrispondente e, nella
+#      lista di adiacenza inversa, si aggiunge alla lista associata a tale
+#      nodo il nodo chiave della lista di adiacenza originaria, insieme al
+#      valore dell'arco, cosi' da invertire la struttura di essa.
+#      Non serve creare la chiave: esiste gia' (vedi (B)).
+# (D): Si restituisce la lista di adiacenza inversa come output dell'algoritmo.
+
+
+# Cammino Massimo su Grafo DAG ------------------------------------------------
+                     
+def knapsack_Graph_DAG(objects, C):                       # T(n,C)         (A)
+    adjList = buildDAGAdjList(objects, C)                 # Θ(nC)          (B)
+    adjListT = reverseDAGAdjList(adjList)                 # Θ(nC)          (C)
+    P = {key:None for key in adjListT}                    # Θ(n)           (D)
+    T = {key:(-1)*math.inf for key in adjListT}           # Θ(n)           (E)
+    root = GraphNode(0,0,0)                               # Θ(1)           (F)
+    T[root]=0                                             # Θ(1)
+    P[root]=root                                          # Θ(1)
+    for node in adjListT:                                 # nΘ(1)+Θ(1)     (G)
+        for (neighbour,value) in adjListT[node]:          # k*Θ(1)+Θ(1)    (H)
+            if T[neighbour] + value > T[node]:            # Θ(1)
+                T[node] = T[neighbour] + value            # Θ(1)
+                P[node] = neighbour                       # Θ(1)
+    return T, P                                           # Θ(1)           (I)
+
+# Complessita' Temporale: T(n,C) = Θ(nC)+Θ(n+m)=Θ(nC) - CASO PEGGIORE/MIGLIORE
+# Complessita' Spaziale:  S(n,C) = Θ(nC)+Θ(n) = Θ(nC) - CASO PEGGIORE/MIGLIORE      
+
+# Commenti
+# (A): Funzione per la soluzione del Problema dello Zaino tramite utilizzo
+#      della Programmazione Dinamica su Grafi.
+#      Ovvero l'Algoritmo risolve il problema tramite programmazione dinamica
+#      la ricerca del cammino massimo sul Grafo Diretto Aciclico che e' usato
+#      per rappresentare il problema computazionale.
+# (B): Crea la lista di adiacenza del DAG che modellizza il problema.
+# (C): Inverti la lista di adiacenza del DAG per consentire l'utilizzo dell'
+#      algoritmo di programmazione dinamica.
+# (D): Inizializza il vettore dei padri (rappresentato tramite Hash Table) che
+#      serve per immagazzinare il cammino massimo trovato sul grafo.
+# (E): Inizializza il vettore di memoizzazione utilizzato per eseguire l'
+#      algoritmo di programmazione dinamica (anch'esso rappresentato tramite
+#      Hash Table).
+# (F): Si inseriscono in T e P il valore e il nodo corrispondenti alla radice
+#      del grafo. Dato che sappiamo la radice del grafo essere GraphNode(0,0,0)
+#      la instanziamo direttamente senza recuperararla dalle liste di adiacenza
+# (G): Si scorre tutta la lista di adiacenza inversa costruendo T e P passo
+#      passo.
+# (H): Per ciascun nodo si scorrono i suoi predecessori (neighbour, value),
+#      dove value e' il valore dell'arco da neighbour al nodo corrente. Se
+#      il valore che si ottiene arrivando al nodo da neighbour, ovvero
+#      T[neighbour] + value, e' maggiore del valore registrato al momento in
+#      T[node], lo si aggiorna...come si aggiorna il vettore dei padri.
+#      Questo in sostanza consente di selezionare lungo il cammino solo i
+#      nodi che massimizzano il valore totale del cammino stesso.
+#      La radice (node = root) viene visitata ma il for loop non viene mai
+#      eseguito, perche' nella lista inversa la lista dei suoi predecessori
+#      e' vuota (nessun arco entra in essa): T[root] = 0 e P[root] = root
+#      impostati prima del ciclo restano quindi invariati.
+# (I): Restituisci il vettore di memoizzazione contenente la somma dei valori
+#      e il vettore dei padri contenente il cammino massimo trovato.
+    
+# Ricostruzione Soluzione da Vettore dei Padri e Vettore di Memoizzazione -----
+
+def knapsack_RebuildSolution_Graph(T, P):              # T(n)       (A)
+    solution = []                                      # Θ(1)       (B) 
+    node = P[GraphNode(math.inf, math.inf, 0)]         # Θ(1)
+    Tmax =  T[GraphNode(math.inf, math.inf, 0)]        # Θ(1)
+    while P[node] != node:                             # O(n)       (C)
+        parent = P[node]                               # Θ(1)
+        if T[node] > T[parent]:                        # Θ(1)
+            solution.append(node.i-1)                  # Θ(1)
+        node = parent                                  # Θ(1)
+    solution.reverse()                                 # O(n)       (D)
+    return Tmax, solution                              # Θ(1)       (E)
+
+# Complessita' Temporale: T(n,C) = Ω(1), O(n) - CASO PEGGIORE/MIGLIORE
+# Complessita' Spaziale:  S(n,C) = Ω(1), O(n) - CASO PEGGIORE/MIGLIORE     
+
+# Commenti
+# (A): Funzione che prende in input i vettori (hash tables) di memoizzazione
+#      e dei padri e restituisce la lista contenente la sequenza dei nodi
+#      appartenenti al cammino massimo trovato nel DAG.
+# (B): Si inizializza la lista contenente i nodi della soluzione e si estrae
+#      il nodo padre del nodo Pozzo Z dal vettore dei padri. Si salva poi il
+#      valore totale del cammino massimo in Tmax
+# (C): Si risale il nodo dei padri fino ad arrivare alla radice (ovvero il
+#      nodo avente padre = a se' medesimo). Se il valore associato al nodo
+#      e' maggiore di quello associato a suo padre, cio' significa che l'oggetto
+#      contenuto nel nodo e' stato aggiunto allo zaino nel cammino di valore
+#      massimo e quindi fa parte della soluzione.
+# (D): Si inverte la lista delle soluzioni in modo che sia ordinata dal primo
+#      all'ultimo oggetto effettivamente inseriti nello zaino.
+# (E): Come output dell'algoritmo, si restituisce la lista contenente gli
+#      oggetti selezionati e il valore del cammino massimo.
     
     
 
@@ -577,6 +850,7 @@ sotto) e confrontando i tempi di esecuzione.
     - ALGORITMO RICORSIVO di PROGRAMMAZIONE DINAMICA con MEMOIZZAZIONE in Θ(nC)
     - ALGORITMO ITERATIVO di PROGRAMMAZIONE DINAMICA con MEMOIZZAZIONE in Θ(nC)
     - RICOSTRUZIONE della SOLUZIONE in Θ(n)
+    - RAPPRESENTAZIONE tramite GRAFI con RICERCA CAMMINO MAX su DAG in Θ(nC) 
  
 
 La lista ha una sola selezione ottima, di 12 oggetti su 30, che riempie
@@ -618,6 +892,13 @@ fp02 = knapsack_Iteration_DP(objs, capacityKg)
 deltat02 = time.perf_counter() - t02i
 bestValue02 = fp02[0]
 bestObjs02 = [objs[i] for i in fp02[1]]
+# Algoritmo di Ricerca del Cammino Massimo su Grafo DAG [Θ(nC)]
+t03i = time.perf_counter()
+tp = knapsack_Graph_DAG(objs, capacityKg)
+fp03 = knapsack_RebuildSolution_Graph(tp[0], tp[1])
+deltat03 = time.perf_counter() - t03i
+bestValue03 = fp03[0]
+bestObjs03 = [objs[i] for i in fp03[1]]
  
  
 print(
@@ -648,5 +929,14 @@ print(
 " - Oggetti Selezionati (" + str(len(bestObjs02)) + "):\n   "+
                             "\n   ".join(str(o) for o in bestObjs02)+"\n"+
 " - Tempo di Esecuzione: " + str(round(deltat02,4)) + " s\n"
+"------------------------------------------------\n"
+"-> Algoritmo di Ricerca del Cammino Massimo su Grafo DAG [Θ(nC)]\n"
+" - Numero Oggetti: " + str(len(objs)) + "\n"
+" - Capacita' Zaino [kg]: " + str(capacityKg) + "\n"
+" - Valore Massimo [£]: " + str(bestValue03) + "\n" +
+" - Peso Totale [kg]: " + str(sum(o.weight for o in bestObjs03)) + "\n" +
+" - Oggetti Selezionati (" + str(len(bestObjs03)) + "):\n   "+
+                            "\n   ".join(str(o) for o in bestObjs03)+"\n"+
+" - Tempo di Esecuzione: " + str(round(deltat03,4)) + " s\n"
 "------------------------------------------------\n"
 )
