@@ -2,7 +2,7 @@
 
 An implementation-first guide to algorithms, data structures and graph theory, developed from the **Introduzione agli Algoritmi** (Introduction to Algorithms) and **Progettazione di Algoritmi** (Algorithms Design) coursework at **Sapienza University of Rome**.
 
-Explore **33 numbered topics**, from computational complexity, searching, and sorting to graph algorithms, greedy optimization, approximation algorithms, and divide and conquer. The collection is primarily written in **Python**, with worked exercises, Jupyter notebooks, complexity annotations, and diagrams that connect the theory to concrete implementations. Selected examples also use Go and Java.
+Explore **38 numbered topics**, from computational complexity, searching, and sorting to graph algorithms, greedy optimization, approximation algorithms, divide and conquer, and dynamic programming. The collection is primarily written in **Python**, with worked exercises, Jupyter notebooks, complexity annotations, and diagrams that connect the theory to concrete implementations. Selected examples also use Go and Java.
 
 This is a learning and reference collection, not a packaged, production-ready algorithms library. Most source comments, exercises, and many identifiers are **in Italian**; this README provides an English navigation guide.
 
@@ -19,7 +19,7 @@ This is a learning and reference collection, not a packaged, production-ready al
 
 **For students:** start with topics 01-04 to build a foundation in complexity, searching, recursion, and recurrence equations. Continue through sorting (05-09) and data structures (10-15) before tackling graphs (16-20). Use the exercises to trace execution by hand, predict results, and justify time and space costs before running the code.
 
-**For professionals:** use the topic guide to jump to an implementation or refresh a technique. Compare the progressively refined Dijkstra, Prim, and Kruskal variants to see how data-structure choices affect performance. Explore activity selection and interval partitioning for scheduling problems, or vertex cover, k-center, and knapsack for optimization trade-offs. Review each implementation's assumptions and behavior before adapting it.
+**For professionals:** use the topic guide to jump to an implementation or refresh a technique. Compare the progressively refined Dijkstra, Prim, and Kruskal variants to see how data-structure choices affect performance. Explore activity selection and interval partitioning for scheduling problems, or vertex cover, k-center, and knapsack for optimization trade-offs. Compare the exhaustive-search and memoized dynamic-programming formulations of subset sum, coin change, and knapsack to see how memoization avoids redundant recursive work. Review each implementation's assumptions and behavior before adapting it.
 
 ## Topic guide
 
@@ -60,6 +60,11 @@ Follow the numbers for a broad learning sequence, or open a topic directly. Fold
 | [31 - Divide and conquer: selection problem](<./[31] Divide Et Impera - Selection Problem/>) | Selection algorithms for order statistics, including deterministic pivot strategies and complexity analysis. |
 | [32 - Divide and conquer: fixed point problem](<./[32] Divide Et Impera - Fixed Point Problem/>) | Fixed-point search in sorted arrays, with logarithmic and hybrid approaches. |
 | [33 - Divide and conquer: counting occurrences and inversions](<./[33] Divide Et Impera - Counting Occurrences&Inversions/>) | Counting occurrences and inversion counting techniques with divide-and-conquer implementations. |
+| [34 - Divide and conquer: Karatsuba algorithm (WIP)](<./[34] Divide Et Impera - Karatsuba Algorithm - WIP/>) | Placeholder for a fast multiplication algorithm; work in progress. |
+| [35 - Dynamic programming: Fibonacci](<./[35] Dynamic Programming - Fibonacci/>) | Memoization introduced through the Fibonacci sequence, contrasted with the naive exponential-time recursive algorithm. |
+| [36 - Dynamic programming: subset sum](<./[36] Dynamic Programming - Subset Sum Problem/>) | The file/subset-sum problem, from exhaustive recursive search to a memoized solution. |
+| [37 - Dynamic programming: coin change](<./[37] Dynamic Programming - Coin Change Problem/>) | The change-making problem, comparing greedy, exhaustive, and memoized approaches. |
+| [38 - Dynamic programming: knapsack](<./[38] Dynamic Programming - Knapsack Problem/>) | The 0/1 knapsack problem, from exhaustive search to memoized dynamic programming. |
 
 ## Contributing
 
