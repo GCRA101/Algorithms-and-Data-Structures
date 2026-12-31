@@ -2,7 +2,7 @@
 
 An implementation-first guide to algorithms, data structures and graph theory, developed from the **Introduzione agli Algoritmi** (Introduction to Algorithms) and **Progettazione di Algoritmi** (Algorithms Design) coursework at **Sapienza University of Rome**.
 
-Explore **38 numbered topics**, from computational complexity, searching, and sorting to graph algorithms, greedy optimization, approximation algorithms, divide and conquer, and dynamic programming. The collection is primarily written in **Python**, with worked exercises, Jupyter notebooks, complexity annotations, and diagrams that connect the theory to concrete implementations. Selected examples also use Go and Java.
+Explore **41 numbered topics**, from computational complexity, searching, and sorting to graph algorithms, greedy optimization, approximation algorithms, divide and conquer, and dynamic programming. The collection is primarily written in **Python**, with worked exercises, Jupyter notebooks, complexity annotations, and diagrams that connect the theory to concrete implementations. Selected examples also use Go and Java.
 
 This is a learning and reference collection, not a packaged, production-ready algorithms library. Most source comments, exercises, and many identifiers are **in Italian**; this README provides an English navigation guide.
 
@@ -24,6 +24,8 @@ This is a learning and reference collection, not a packaged, production-ready al
 ## Topic guide
 
 Follow the numbers for a broad learning sequence, or open a topic directly. Folder names are preserved in the links, even where the display title uses more conventional English terminology.
+
+<div style="font-size: 90%;">
 
 | Topic | What you will find |
 | --- | --- |
@@ -65,6 +67,11 @@ Follow the numbers for a broad learning sequence, or open a topic directly. Fold
 | [36 - Dynamic programming: subset sum](<./[36] Dynamic Programming - Subset Sum Problem/>) | The file/subset-sum problem, from exhaustive recursive search to a memoized solution. |
 | [37 - Dynamic programming: coin change](<./[37] Dynamic Programming - Coin Change Problem/>) | The change-making problem, comparing greedy, exhaustive, and memoized approaches. |
 | [38 - Dynamic programming: knapsack](<./[38] Dynamic Programming - Knapsack Problem/>) | The 0/1 knapsack problem, from exhaustive search to memoized dynamic programming. |
+| [39 - Dynamic programming: maximum subarray](<./[39] Dynamic Programming - Max SubArray Problem/>) | Dynamic-programming formulations for the maximum-subarray problem and comparisons with divide-and-conquer variants. |
+| [40 - Dynamic programming: task scheduling with CPM](<./[40] Dynamic Programming - Tasks Scheduling with CPM/>) | Task scheduling using dynamic-programming ideas and critical path method (CPM) modeling. |
+| [41 - Dynamic programming: Bellman-Ford algorithm](<./[41] Dynamic Programming - Bellman-Ford Algorithm/>) | Shortest-path computation with Bellman-Ford, including handling of negative edge weights. |
+
+</div>
 
 ## Contributing
 
