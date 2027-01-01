@@ -98,6 +98,7 @@ massimo.
 # Librerie --------------------------------------------------------------------
 import time
 import math
+from collections import deque
 
 # Classi di utilita' ----------------------------------------------------------
 
@@ -240,42 +241,42 @@ def loadObjectsFromFile(filePath):
 
 
 
-# ====================== ALGORITMO di BELLMAN-FORD ============================
+# ================ ALGORITMO CPM per PIANIFICAZIONE ATTIVITA' =================
 
 
-# ALGORITMO ITERATIVO di PROGRAMMAZIONE DINAMICA con MEMOIZZAZIONE in Θ(nm)
+# ALGORITMO ITERATIVO di PROGRAMMAZIONE DINAMICA con MEMOIZZAZIONE in Θ(n+m)
 # ----------------------------------------------------------------------------
-''' 
+'''
 L'algoritmo iterativo di Programmazione Dinamica (con Memoizzazione), al
 contrario dell'algoritmo ricorsivo, risolve il problema dal basso verso l'alto
 - ovvero risolve prima i sotto-problemi piu' piccoli e poi i piu' grandi.
 I sottoproblemi vengono risolti sfruttando direttamente i valori gia' calcolati
 e immagazzinati nella tabella/matrice di memoizzazione.
-Dato che ogni valore di T[i] e' calcolato in funzione di T[i-1] e t(i-1), 
-basta  scorrere iterativamente le caselle del vettore T e della lista di
-adiacenza inversa (da cui si ricava il peso dell'arco t(i-1)) per calcolare i 
-valori successivi T[i] e,quindi, la soluzione finale.
+Dato che ogni valore di T[j] e' calcolato in funzione dei T[i] e t(i) di tutti
+i predecessori i, basta scorrere in ordine topologico i nodi e la loro lista di
+adiacenza inversa (da cui si ricava il peso degli archi entranti) per calcolare
+i valori successivi T[j] e, quindi, la soluzione finale.
 '''
 
 # Costruzione Lista di Adiacenza del Grafo DAG --------------------------------
 
-def buildDAGAdjList(activities, dependencies):              # T(n,m)       (A)
-    adjList = {}                                            # Θ(1)         (B)
-    o = GraphNode(Activity("Origin",0), 0)                  # Θ(1)         (C)
-    z = GraphNode(Activity("Sink",0), 0)                    # Θ(1)
-    adjList[o]=[]                                           # Θ(1)         (D)
-    for a in activities:                                    # n*Θ(1)+Θ(1)  (E)
-        adjList[o].append(GraphNode(a,0))                   # Θ(1)
-        ti= a.duration                                      # Θ(1)
-        adjList[GraphNode(a,0)]=[(z,ti)]                    # Θ(1)   
-    for ai, aj in dependencies:                             # m*Θ(1)+Θ(1)  (F)
-        ti = ai.value.duration                              # Θ(1)
-        adjList[GraphNode(ai,0)].append(GraphNode(aj,ti))   # Θ(1)
-    adjList[z] = []                                         # Θ(1)         (G)
-    return adjList                                          # Θ(1)         (H)
+def buildDAGAdjList(activities, dependencies):                # T(n,m)     (A)
+    adjList = {}                                              # Θ(1)       (B)
+    o = GraphNode(Activity("Origin",0), 0)                    # Θ(1)       (C)
+    z = GraphNode(Activity("Sink",0), 0)                      # Θ(1)
+    adjList[o]=[]                                             # Θ(1)       (D)
+    for a in activities:                                      # n*Θ(1)+Θ(1)(E)
+        adjList[o].append((GraphNode(a,0),0))                 # Θ(1)
+        ti= a.duration                                        # Θ(1)
+        adjList[GraphNode(a,0)]=[(z,ti)]                      # Θ(1)   
+    for ai, aj in dependencies:                               # m*Θ(1)+Θ(1)(F)
+        ti = ai.duration                                      # Θ(1)
+        adjList[GraphNode(ai,0)].append((GraphNode(aj,0),ti)) # Θ(1)
+    adjList[z] = []                                           # Θ(1)       (G)
+    return adjList                                            # Θ(1)       (H)
 
 # Complessita' Temporale: T(n,m) = Θ(n+m) - CASO PEGGIORE/MIGLIORE (*)
-# Complessita' Spaziale:  S(n,C) = Θ(n+m) - CASO PEGGIORE/MIGLIORE (**)
+# Complessita' Spaziale:  S(n,m) = Θ(n+m) - CASO PEGGIORE/MIGLIORE (**)
 #
 # (*):  Date n attivita' e m archi, l'algoritmo li scorre sempre tutti.
 # (**): In aggiunta alle due strutture dati in input (activities e 
@@ -335,25 +336,97 @@ def reverseDAGAdjList(adjList):                           # T(n,m)         (A)
 #      Non serve creare la chiave: esiste gia' (vedi (B)).
 # (D): Si restituisce la lista di adiacenza inversa come output dell'algoritmo.
 
+
+# Ordinamento Topologico (algoritmo di Kahn) ----------------------------------
+
+def topologicalSort(adjList):                             # T(n,m)        (A)
+    inDegree = {key: 0 for key in adjList}                # Θ(n)          (B)
+    for key in adjList:                                   # n*Θ(1)+Θ(1)
+        for (neighbour, _) in adjList[key]:               # k*Θ(1)+Θ(1)
+            inDegree[neighbour] += 1                      # Θ(1)
+    queue = deque(k for k in adjList if inDegree[k] == 0) # Θ(n)          (C)
+    sortedNodes = []                                      # Θ(1)          (D)
+    while queue:                                          # n*Θ(1)+Θ(1)   (E)
+        node = queue.popleft()                            # Θ(1)          (F)
+        sortedNodes.append(node)                          # Θ(1)
+        for (neighbour, _) in adjList[node]:              # k*Θ(1)+Θ(1)   (G)
+            inDegree[neighbour] -= 1                      # Θ(1)
+            if inDegree[neighbour] == 0:                  # Θ(1)
+                queue.append(neighbour)                   # Θ(1)
+    if len(sortedNodes) != len(adjList):                  # Θ(1)          (H)
+        raise ValueError("Le dipendenze contengono un ciclo")
+    return sortedNodes                                    # Θ(1)          (I)
+
+# Complessita' Temporale: T(n,m)= Θ(n)+Θ(n+m)+Θ(n)+Θ(n+m) = Θ(n+m)
+# Complessita' Spaziale:  S(n,m)= Θ(n)+Θ(n)+Θ(n) = Θ(n)
+
+# Commenti
+# (A): Funzione che riceve la lista di adiacenza del grafo diretto aciclico in
+#      forma di Hash Table e restituisce la lista dei nodi del grafo (contenuti
+#      nelle chiavi della Hash Table) ordinati secondo l'ordine di dipendenza:
+#      ogni nodo e' sempre preceduto da tutti i suoi predecessori.
+#      Cio' e' fondamentale per l'utilizzo della programmazione dinamica per
+#      risolvere il problema.
+#      Infatti, e' possibile calcolare il tempo di inizio T[j] di una data
+#      attivita' j solo se i tempi di inizio T di tutti i suoi predecessori i
+#      sono stati gia' calcolati.
+#      Dato che la lista di adiacenza adjList presenta chiavi ordinate nello
+#      stesso ordine in cui le attivita' compaiono nella lista activities 
+#      passata in input alla funzione taskScheduling_CPM, se queste non
+#      fossero ordinate correttamente, l'algoritmo non riuscirebbe a calcolare
+#      la soluzione in modo corretto. Questa funzione assicura che, qualsiasi
+#      sia l'ordinamento delle attivita' nel vettore activities passato in
+#      input, l'ordine con cui si scorrono i nodi per la costruzione dei
+#      vettori T e P, e' quello corretto.
+# (B): Si crea una Hash Table per il conteggio di tutti gli archi entranti in
+#      ciascun nodo. Scorrendo tutti i nodi/chiavi e le corrispondenti sotto-
+#      liste associate si incrementa il contatore di ciascun nodo ogni volta
+#      che esso compare come successore di un altro.
+# (C): Si inizializza la struttura dati di tipo coda (First In First Out) che 
+#      servira' come supporto per l'ordinamento dei nodi.
+#      Si inseriscono in essa tutti i nodi che hanno un numero di predecessori
+#      pari a zero! Ovviamente questi sono i primi nell'ordine topologico e, in
+#      questo caso, si tratta del solo nodo Origine.
+# (D): Si inizializza il vettore contenente i nodi del grafo in ordine di 
+#      dipendenza. Questo sara' l'output finale della funzione.
+# (E): Si continua ad iterare fino a che la coda di supporto non si e' 
+#      completamente svuotata.
+# (F): Si estrae il nodo in testa alla coda e lo si aggiunge in fondo a
+#      sortedNodes: tutti i suoi predecessori vi si trovano gia'.
+# (G): Si scorrono tutti i nodi successori del nodo appena estratto e si riduce
+#      di un'unita il contatore dei predecessori di ciascuno nella Hash Table
+#      inDegree. Dato, infatti, che abbiamo estratto il nodo predecessore, il
+#      nodo considerato presenta un predecessore in meno da inserire in
+#      sortedNodes. Se il contatore aggiornato si riduce a 0, cio' significa
+#      che tale nodo e' pronto anch'esso per essere inserito in sortedNodes.
+#      Si aggiunge allora tale nodo in coda alla coda di supporto queue.
+# (H): Se ci sono dei nodi mancanti in sortedNodes, vuol dire che sono presenti
+#      cicli all'interno del grafo (che quindi non e' piu' un DAG). In tal
+#      caso si restituisce un errore in quanto l'algoritmo CPM non e' in 
+#      realta' utilizzabile.
+# (I): Si restituisce la lista ordinata dei nodi.
+
+
 # Cammino Massimo su Grafo DAG ------------------------------------------------
                      
-def taskScheduling_Graph_DAG(activities, dependencies):   # T(n,m)         (A)
+def taskScheduling_CPM(activities, dependencies):         # T(n,m)         (A)
     adjList = buildDAGAdjList(activities, dependencies)   # Θ(n+m)         (B)
     adjListT = reverseDAGAdjList(adjList)                 # Θ(n+m)         (C)
     P = {key:None for key in adjListT}                    # Θ(n)           (D)
     T = {key:(-1)*math.inf for key in adjListT}           # Θ(n)           (E)
-    root = GraphNode(None,0)                              # Θ(1)           (F)
+    root = GraphNode(Activity("Origin",0), 0)             # Θ(1)           (F)
     T[root]=0                                             # Θ(1)
-    P[root]=root                                          # Θ(1)
-    for node in adjListT:                                 # nΘ(1)+Θ(1)     (G)
-        for (neighbour,value) in adjListT[node]:          # k*Θ(1)+Θ(1)    (H)
+    P[root]=root                                          # Θ(1)          
+    sortedNodes = topologicalSort(adjList)                # Θ(n+m)         (G)
+    for node in sortedNodes:                              # nΘ(1)+Θ(1)     (H)
+        for (neighbour,value) in adjListT[node]:          # k*Θ(1)+Θ(1)    (I)
             if T[neighbour] + value > T[node]:            # Θ(1)
                 T[node] = T[neighbour] + value            # Θ(1)
                 P[node] = neighbour                       # Θ(1)
-    return T, P                                           # Θ(1)           (I)
+    return T, P                                           # Θ(1)           (J)
 
-# Complessita' Temporale: T(n,C)=Θ(n+m)+Θ(n+m)=Θ(n+m) - CASO PEGGIORE/MIGLIORE
-# Complessita' Spaziale:  S(n,C)=Θ(n+m)+Θ(n)=Θ(n+m) - CASO PEGGIORE/MIGLIORE 
+# Complessita' Temporale: T(n,m)=Θ(n+m)+Θ(n+m)=Θ(n+m) - CASO PEGGIORE/MIGLIORE
+# Complessita' Spaziale:  S(n,m)=Θ(n+m)+Θ(n)=Θ(n+m) - CASO PEGGIORE/MIGLIORE 
 #
 # La complessita' temporale dell'algoritmo e' governata dal costo per la
 # costruzione della lista di adiacenza e la sua inversa (entrambi Θ(n+m)) e dal
@@ -362,8 +435,8 @@ def taskScheduling_Graph_DAG(activities, dependencies):   # T(n,m)         (A)
 # dalla lista di adiacenza e la sua inversa.     
 
 # Commenti
-# (A): Funzione per la soluzione del Problema dello Zaino tramite utilizzo
-#      della Programmazione Dinamica su Grafi.
+# (A): Funzione per la soluzione del Problema della Pianificazione di Attivita' 
+#      tramite utilizzo della Programmazione Dinamica su Grafi.
 #      Ovvero l'Algoritmo risolve il problema tramite programmazione dinamica
 #      la ricerca del cammino massimo sul Grafo Diretto Aciclico che e' usato
 #      per rappresentare il problema computazionale.
@@ -376,11 +449,13 @@ def taskScheduling_Graph_DAG(activities, dependencies):   # T(n,m)         (A)
 #      algoritmo di programmazione dinamica (anch'esso rappresentato tramite
 #      Hash Table).
 # (F): Si inseriscono in T e P il valore e il nodo corrispondenti alla radice
-#      del grafo. Dato che sappiamo la radice del grafo essere GraphNode(0,0,0)
-#      la instanziamo direttamente senza recuperararla dalle liste di adiacenza
-# (G): Si scorre tutta la lista di adiacenza inversa costruendo T e P passo
-#      passo.
-# (H): Per ciascun nodo si scorrono i suoi predecessori (neighbour, value),
+#      del grafo. Dato che sappiamo la radice del grafo essere GraphNode(
+#      Activity("Origin",0), 0) la instanziamo direttamente senza recuperararla 
+#      dalle liste di adiacenza.
+# (G): Calcola l'ordine topologico dei nodi, cosi' che i predecessori di
+#      ogni nodo vengano elaborati prima del nodo stesso.
+# (H): Si scorrono i nodi in ordine topologico, costruendo T e P.
+# (I): Per ciascun nodo si scorrono i suoi predecessori (neighbour, value),
 #      dove value e' il valore dell'arco da neighbour al nodo corrente. Se
 #      il valore che si ottiene arrivando al nodo da neighbour, ovvero
 #      T[neighbour] + value, e' maggiore del valore registrato al momento in
@@ -391,61 +466,5 @@ def taskScheduling_Graph_DAG(activities, dependencies):   # T(n,m)         (A)
 #      eseguito, perche' nella lista inversa la lista dei suoi predecessori
 #      e' vuota (nessun arco entra in essa): T[root] = 0 e P[root] = root
 #      impostati prima del ciclo restano quindi invariati.
-# (I): Restituisci il vettore di memoizzazione contenente la somma dei valori
+# (J): Restituisci il vettore di memoizzazione contenente la somma dei valori
 #      e il vettore dei padri contenente il cammino massimo trovato.
-
-
-# Versione Ottimizzata --------------------------------------------------------
-
-def bellmanFordShortestPath_Optimized(G, s):              # T(n,m)
-    n = len(G)                                            # Θ(n)
-    nodes = G.keys()                                      # Θ(n)
-    P = {node:None for node in nodes}                     # Θ(n)
-    adjListT = reverseAdjList(G)                          # Θ(n+m)
-    M = {k:{node: -1 for node in nodes} 
-             for k in range(0,2)}                         # 2*Θ(n)        (A)
-    for v in nodes: M[0][v] = math.inf                    # Θ(n)
-    M[0][s] = 0                                           # Θ(1)
-    P[s] = s                                              # Θ(1)
-    for k in range(1,n+1):                                # Θ(n-1)+Θ(1)
-        rowModified = False                               # Θ(1)          (B)
-        for v in nodes:                                   # n*Θ(1)+Θ(1)
-            M[1][v] = M[0][v]                             # Θ(1)          (A)
-            for x,c in adjListT[v]:                       # k*Θ(1)+Θ(1)   
-                if M[0][x]+c < M[1][v]:                   # Θ(1)
-                    rowModified = True                    # Θ(1)          (B)
-                    if k == n:                            # Θ(1)
-                        return None, None                 # Θ(1)
-                    M[1][v] = M[0][x]+c                   # Θ(1)
-                    P[v] = x                              # Θ(1)
-        if rowModified == False:                          # Θ(1)          (B)
-            break                                         # Θ(1) 
-        M[0], M[1] = M[1], M[0]                           # Θ(1)          (C)
-    return M[1], P                                        # Θ(1)
-
-# Complessita' Temporale: T(n,m)= Θ(n)+Θ(n(n+m)) = Θ(n(n+m)) (*)
-# Complessita' Spaziale:  S(n,m)= 3*Θ(n)+Θ(n+m)+2*Θ(n) = Θ(n+m)
-                
-# Commenti
-# (A): La prima ottimizzazione consiste nell'utilizzare, anziche' una matrice
-#      di dimensioni nxn, un vettore di dimensioni 2xn.
-#      Infatti, la creazione della matrice nxn di memoizzazione ha una
-#      complessita' sia temporale che spaziale pari a Θ(n^2) ma tale dimensione
-#      non e' strettamente necessaria in realta'.
-#      Infatti, basta utilizzare solo due righe della matrice che vanno 
-#      aggiornate ad ogni iterazione e corrispondono a k e k-1.
-#      Cio' consente di ridurre il costo computazionale spaziale complessivo 
-#      dell'algoritmo come segue: S(n,m) = Θ(n^2) -> Θ(n+m).
-#      Per quanto riguarda il costo computazionale temporale, invece, rimane 
-#      identico: si eseguono n iterazioni in cui si eseguono n+m operazioni per
-#      ciascuna.
-# (B): La seconda ottimizzazione consiste nel terminare l'iterazione non appena
-#      si incontri una riga k in cui i costi di tutti i cammini minimi sono
-#      identici a quelli calcolati all'iterazione precedente. Sostanzialmente
-#      si termina l'algoritmo non appena si raggiunge la convergenza invece di
-#      aspettare fino all'iterazione massima n.
-#      Questo stratagemma puo' ridurre il costo computazionale dell'algoritmo
-#      in modo notevole pur non modificando l'asintotico.
-# (C): Avendo solo due righe in M, bisogna assicurarsi che, prima di passare 
-#      all'iterazione successiva, si faccia diventare la nuova riga di questa
-#      iterazione la riga precedente di quella successiva.
