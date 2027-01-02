@@ -78,17 +78,19 @@ i seguenti passi:
     di programmazione dinamica.
 
 Perche' Cammino Massimo e non Minimo ---------------
-Se cercassimo il cammino minimo che attraversa il grafo dal nodo sorgente al
-nodo pozzo, andremmo a tralasciare tante attivita'. Per minimizzare il cammino
-dobbiamo per forza minimizzare anche il numero di nodi attraversati e quindi
-andremmo a risolvere un problema diverso.
-Il problema di pianificazione delle attivita' richieda che si eseguano TUTTE 
-le attivita', il che significa attraversare TUTTI i NODI, NESSUNO ESCLUSO!
-Il Cammino Massimo consente quindi di eseguire tutte le attivita' ma
-rispettando i vincoli temporali e sequenziali tra di esse, il che significa
-attraversare TUTTI gli ARCHI, NESSUNO ESCLUSO!
-Andando a sommare tutti i pesi di tutti gli archi, il cammino sara' ovviamente
-massimo.
+Il cammino minimo dalla sorgente al pozzo non risolve il problema: poiche' la
+sorgente e il pozzo sono collegati a tutte le attivita', il cammino
+sorgente -> i -> pozzo pesa solo ti, e il minimo sarebbe semplicemente la
+durata dell'attivita' piu' breve. Si ignorerebbero cosi' le altre attivita' e
+i vincoli di dipendenza, mentre il progetto richiede di eseguirle TUTTE.
+
+Ogni cammino dalla sorgente al pozzo e' invece una catena di attivita' da
+eseguire una dopo l'altra, quindi il progetto non puo' durare meno della sua
+lunghezza. Questo vale per tutti i cammini, in particolare per il piu' lungo
+(cammino critico). Tale durata e' anche raggiungibile, avviando ogni attivita'
+j al tempo T[j]. Il cammino massimo da' quindi la durata MINIMA del progetto.
+Tutte le attivita' vengono eseguite, anche quelle fuori dal cammino critico,
+in parallelo quando le dipendenze lo consentono.
 
 """
 
@@ -223,7 +225,7 @@ class GraphNode:
 
 # Caricamento valori da file di testo
 
-def loadObjectsFromFile(filePath):
+def loadActivitiesFromFile(filePath):
     objects = []
     with open(filePath, encoding="utf-8") as f:
         for numRow, row in enumerate(f, start=1):
@@ -238,6 +240,20 @@ def loadObjectsFromFile(filePath):
                             f"(formato atteso: 'MuayThai Session, 1.5hrs')")
             objects.append(Activity(name.strip(), value))
     return objects
+
+def loadDependenciesFromFile(filePath):
+    dependencies = []
+    with open(filePath, encoding="utf-8") as f:
+        for numRow, row in enumerate(f, start=1):
+            row = row.strip()
+            if not row:
+                continue
+            parts = [p.strip() for p in row.split("->")]
+            if len(parts) != 2 or not all(parts):
+                raise ValueError(f"Riga {numRow} non valida: {row!r} "
+                                 f"(formato atteso: 'A -> B')")
+            dependencies.append([parts[0], parts[1]])
+    return dependencies
 
 
 
@@ -468,3 +484,70 @@ def taskScheduling_CPM(activities, dependencies):         # T(n,m)         (A)
 #      impostati prima del ciclo restano quindi invariati.
 # (J): Restituisci il vettore di memoizzazione contenente la somma dei valori
 #      e il vettore dei padri contenente il cammino massimo trovato.
+
+
+# Ricostruzione Soluzione (Cammino Critico) da Vettore dei Padri --------------
+
+def rebuildCriticalPath(P):                                 # T(n)
+    origin = GraphNode(Activity("Origin", 0), 0)            # Θ(1)
+    sink = GraphNode(Activity("Sink", 0), 0)                # Θ(1)
+    criticalPath = []                                       # Θ(1)
+    node = P[sink]                                          # Θ(1)
+    while node != origin:                                   # k*Θ(1)+Θ(1)
+        criticalPath.append(node.value)                     # Θ(1)
+        node = P[node]                                      # Θ(1)
+    criticalPath.reverse()                                  # Θ(k)
+    return criticalPath                                     # Θ(1)
+
+# Complessita' Temporale: T(n) = Ω(1), O(n)
+# Complessita' Spaziale:  S(n) = Ω(1), O(n)  
+
+
+" ESEMPI ********************************************************************"
+ 
+"""
+ESEMPIO 01
+Stiamo pianificando il tour di Roma e abbiamo una lista di luoghi e attivita' 
+da prenotare prima della partenza.
+Alcuni luoghi e' bene visitarli prima di altri come alcune attivita' e' bene 
+farle dopo di altre.
+Data la lista delle attivita' e la lista delle dipendenze, determinare il tempo 
+minimo per completare il viaggio e i tempi di inizio di ciascuna attivita' / 
+visita utilizzando l'algoritmo CPM.
+IMPORTANTE!: Si assume che il gruppo possa dividersi, svolgendo in parallelo le 
+visite che non dipendono l'una dall'altra.
+"""
+ 
+# Lettura delle Attivita' da file di testo esterno
+activities = loadActivitiesFromFile("activities.txt")
+# Lettura delle Dipendenze da file di testo esterno
+dependencies = loadDependenciesFromFile("dependencies.txt")
+for i in range(0,len(dependencies)):
+    for activity in activities:
+        if dependencies[i][0] == activity.name:
+            dependencies[i][0] = activity
+        if dependencies[i][1] == activity.name:
+            dependencies[i][1] = activity
+            
+# Algoritmo CPM [Θ(n+m)]
+t0 = time.perf_counter()
+T, P = taskScheduling_CPM(activities, dependencies)
+deltat = time.perf_counter() - t0
+
+# Ricostruzione del Cammino Critico, risalendo i padri dal pozzo
+origin = GraphNode(Activity("Origin", 0), 0)
+sink = GraphNode(Activity("Sink", 0), 0)
+criticalPath =rebuildCriticalPath(P)
+
+# Stampa dei risultati
+print("\n------------------------------------------------\n"
+      "ESEMPIO 01 - Tour di Roma (CPM)\n"
+      "------------------------------------------------")
+print(f" - Durata minima del viaggio: {T[sink]:.1f} ore")
+print(" - Programma (inizio -> fine, in ore dalla partenza):")
+for a in sorted(activities, key=lambda a: T[GraphNode(a, 0)]):
+    start = T[GraphNode(a, 0)]
+    mark = "*" if a in criticalPath else " "
+    print(f"   {mark} {start:5.1f} -> {start + a.duration:5.1f}  {a.name}")
+print(" - Cammino critico (*): " + " -> ".join(a.name for a in criticalPath))
+print(f" - Tempo di Esecuzione: {deltat:.6f} s")

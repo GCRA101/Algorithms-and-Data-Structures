@@ -1,0 +1,12 @@
+Domus Aurea -> Circo Massimo
+Circo Massimo -> Terme di Caracalla
+Circo Massimo -> Trastevere
+Domus Aurea -> Colosseo
+Colosseo -> Fori Imperiali
+Pantheon -> Colosseo
+Fori Imperiali -> Il Vittoriano
+San Pietro -> Musei Vaticani
+Musei Vaticani -> Castel Sant'Angelo
+Castel Sant'Angelo -> Piazza di Spagna
+Piazza di Spagna -> Pantheon
+Piazza di Spagna -> Fontana di Trevi
